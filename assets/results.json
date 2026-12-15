@@ -1,0 +1,1936 @@
+{
+  "scope": "Three synthetic cleanup trials; native Windows execution; no universal correctness guarantee.",
+  "date": "2026-12-14",
+  "skill_sha256": "3d45e5c412d5cc639a8b273011b533fa2592871366ec194c5a563e7697e48cfa",
+  "versions": {
+    "python": "3.14.5",
+    "rustc": "1.100.1",
+    "cargo": "1.100.1",
+    "target": "x86_64-pc-windows-gnu"
+  },
+  "trials": {
+    "python": {
+      "before": {
+        "categories": {
+          "code": {
+            "bytes": 1549,
+            "lines": 67,
+            "files": 1,
+            "functions": 4
+          },
+          "tests": {
+            "bytes": 1374,
+            "lines": 56,
+            "files": 1,
+            "functions": 5
+          },
+          "docs": {
+            "bytes": 2857,
+            "lines": 62,
+            "files": 3,
+            "functions": 0
+          },
+          "other": {
+            "bytes": 280,
+            "lines": 7,
+            "files": 5,
+            "functions": 0
+          }
+        },
+        "files": [
+          {
+            "path": ".gitignore",
+            "category": "other",
+            "bytes": 27,
+            "lines": 3,
+            "sha256": "32346fe2d347b392243164173413168fba6e3f02e364c37bc425913866368afe"
+          },
+          {
+            "path": "classifier.py",
+            "category": "code",
+            "bytes": 1549,
+            "lines": 67,
+            "sha256": "f7910ece9c9aec0c208214d714e127449154dafef341fc181d9bf2cc5bc3be2a"
+          },
+          {
+            "path": "DBG-a.json",
+            "category": "other",
+            "bytes": 56,
+            "lines": 1,
+            "sha256": "32e112a888bab38e7357365dd885601d708fe4871862ad0572bb35f131931958"
+          },
+          {
+            "path": "DBG-b.json",
+            "category": "other",
+            "bytes": 108,
+            "lines": 1,
+            "sha256": "e611a1d1533d249005eb1d5fd88510f1fadaf62a2e2fb51602efccbee5e590b8"
+          },
+          {
+            "path": "docs/legacy-guide.md",
+            "category": "docs",
+            "bytes": 768,
+            "lines": 11,
+            "sha256": "667ac91bd525c8e3734a663c7786e8f38603c9bb2b7542c4b954511fe3ad4418"
+          },
+          {
+            "path": "inputs/original.txt",
+            "category": "other",
+            "bytes": 73,
+            "lines": 1,
+            "sha256": "5282429383b69394f600ca0ea00319e019306af01dad7fb2696144513419e638"
+          },
+          {
+            "path": "README.md",
+            "category": "docs",
+            "bytes": 768,
+            "lines": 11,
+            "sha256": "667ac91bd525c8e3734a663c7786e8f38603c9bb2b7542c4b954511fe3ad4418"
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "category": "docs",
+            "bytes": 1321,
+            "lines": 40,
+            "sha256": "1da8f78a03b6771be5079c1c84037a8c447d506b3cedf66dbe6be7427e8e15e8"
+          },
+          {
+            "path": "test_contracts.py",
+            "category": "tests",
+            "bytes": 1374,
+            "lines": 56,
+            "sha256": "e2c5c07a9860eeaed9616a8be5bb591aa755227cb318c4e162b0a677e78cf077"
+          },
+          {
+            "path": "trace.log",
+            "category": "other",
+            "bytes": 16,
+            "lines": 1,
+            "sha256": "37938c940b76515222abff3525e09b6757153593e05b5044dca64f798d21b794"
+          }
+        ],
+        "functions": [
+          {
+            "path": "classifier.py",
+            "symbol": "classify",
+            "line": 1,
+            "end": 54,
+            "length": 54,
+            "complexity": 28,
+            "nesting": 4,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "text"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "classifier.py",
+            "symbol": "_fallback",
+            "line": 57,
+            "end": 58,
+            "length": 2,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "label",
+              "unused_flag"
+            ],
+            "unused": [
+              "label",
+              "unused_flag"
+            ],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "classifier.py",
+            "symbol": "_unused_probe",
+            "line": 61,
+            "end": 62,
+            "length": 2,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "value"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "classifier.py",
+            "symbol": "_LegacyClassifier.classify",
+            "line": 66,
+            "end": 67,
+            "length": 2,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self",
+              "text"
+            ],
+            "unused": [
+              "self"
+            ],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_labels",
+            "line": 34,
+            "end": 37,
+            "length": 4,
+            "complexity": 2,
+            "nesting": 2,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_case_and_whitespace",
+            "line": 39,
+            "end": 41,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_unknown",
+            "line": 43,
+            "end": 46,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_unicode_normalization",
+            "line": 48,
+            "end": 50,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_invalid_objects",
+            "line": 52,
+            "end": 56,
+            "length": 5,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          }
+        ],
+        "docs": [
+          {
+            "path": "docs/legacy-guide.md",
+            "max_sentence_words": 39,
+            "units": 12,
+            "lines": 11,
+            "limit_findings": [
+              {
+                "rule_id": "REQ-21",
+                "finding_id": "3726dbd9ead6f772226f",
+                "path": "docs/legacy-guide.md",
+                "locator": "line:3:unit:2",
+                "observed": 39,
+                "target": 20,
+                "message": "Sentence-equivalent unit exceeds word limit",
+                "status": "fail",
+                "evidence_kind": "machine"
+              }
+            ]
+          },
+          {
+            "path": "README.md",
+            "max_sentence_words": 39,
+            "units": 12,
+            "lines": 11,
+            "limit_findings": [
+              {
+                "rule_id": "REQ-21",
+                "finding_id": "d602912adca19a7b79b5",
+                "path": "README.md",
+                "locator": "line:3:unit:2",
+                "observed": 39,
+                "target": 20,
+                "message": "Sentence-equivalent unit exceeds word limit",
+                "status": "fail",
+                "evidence_kind": "machine"
+              }
+            ]
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "max_sentence_words": 14,
+            "units": 62,
+            "lines": 40,
+            "limit_findings": []
+          }
+        ]
+      },
+      "after": {
+        "categories": {
+          "code": {
+            "bytes": 586,
+            "lines": 32,
+            "files": 1,
+            "functions": 1
+          },
+          "tests": {
+            "bytes": 1374,
+            "lines": 56,
+            "files": 1,
+            "functions": 5
+          },
+          "docs": {
+            "bytes": 1953,
+            "lines": 52,
+            "files": 3,
+            "functions": 0
+          },
+          "other": {
+            "bytes": 435,
+            "lines": 9,
+            "files": 3,
+            "functions": 0
+          }
+        },
+        "files": [
+          {
+            "path": ".gitignore",
+            "category": "other",
+            "bytes": 44,
+            "lines": 5,
+            "sha256": "e8431db255ee0a19cb57fbb255091860cd1187447796a19951a508f296c1d174"
+          },
+          {
+            "path": "classifier.py",
+            "category": "code",
+            "bytes": 586,
+            "lines": 32,
+            "sha256": "87ad9fc8b546496a2c9028b7d4a94e99de49b353048a5e82d344980444506ea5"
+          },
+          {
+            "path": "debug/sample.jsonl",
+            "category": "other",
+            "bytes": 318,
+            "lines": 3,
+            "sha256": "0bba400b0590550b3da8b5bb62a0315195d5466e3de27ab9fabc1d934fa9cc44"
+          },
+          {
+            "path": "docs/legacy-guide.md",
+            "category": "docs",
+            "bytes": 100,
+            "lines": 3,
+            "sha256": "4377def008641a7dfd80778c51fe394bda5be5cc4e64ca4aa0f8035e02d4c481"
+          },
+          {
+            "path": "inputs/original.txt",
+            "category": "other",
+            "bytes": 73,
+            "lines": 1,
+            "sha256": "5282429383b69394f600ca0ea00319e019306af01dad7fb2696144513419e638"
+          },
+          {
+            "path": "README.md",
+            "category": "docs",
+            "bytes": 532,
+            "lines": 9,
+            "sha256": "e13fcfc451004abfe852e954b7f56b294e3903e359574b50bc2bcf7efa8c05e8"
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "category": "docs",
+            "bytes": 1321,
+            "lines": 40,
+            "sha256": "1da8f78a03b6771be5079c1c84037a8c447d506b3cedf66dbe6be7427e8e15e8"
+          },
+          {
+            "path": "test_contracts.py",
+            "category": "tests",
+            "bytes": 1374,
+            "lines": 56,
+            "sha256": "e2c5c07a9860eeaed9616a8be5bb591aa755227cb318c4e162b0a677e78cf077"
+          }
+        ],
+        "functions": [
+          {
+            "path": "classifier.py",
+            "symbol": "classify",
+            "line": 28,
+            "end": 32,
+            "length": 5,
+            "complexity": 7,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "text"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_labels",
+            "line": 34,
+            "end": 37,
+            "length": 4,
+            "complexity": 2,
+            "nesting": 2,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_case_and_whitespace",
+            "line": 39,
+            "end": 41,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_unknown",
+            "line": 43,
+            "end": 46,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_unicode_normalization",
+            "line": 48,
+            "end": 50,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_invalid_objects",
+            "line": 52,
+            "end": 56,
+            "length": 5,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          }
+        ],
+        "docs": [
+          {
+            "path": "docs/legacy-guide.md",
+            "max_sentence_words": 10,
+            "units": 2,
+            "lines": 3,
+            "limit_findings": []
+          },
+          {
+            "path": "README.md",
+            "max_sentence_words": 11,
+            "units": 9,
+            "lines": 9,
+            "limit_findings": []
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "max_sentence_words": 14,
+            "units": 62,
+            "lines": 40,
+            "limit_findings": []
+          }
+        ]
+      },
+      "original_assertion_sites": 10,
+      "after_assertion_sites": 10,
+      "verification": {
+        "immutable_files": 2,
+        "embedded_rust_tests_unchanged": false,
+        "duplicate_pairs": [],
+        "depth_pass": true,
+        "prose_pass": true,
+        "function_ceilings_pass": true,
+        "requirement_ids_preserved": [
+          "R1:",
+          "R2:",
+          "R3:",
+          "R4:",
+          "R5:",
+          "R6:",
+          "R7:",
+          "R8:",
+          "R9:",
+          "R10:"
+        ],
+        "index_exhaust_pass": true,
+        "debug_events_preserved": 3,
+        "original_eol_profile_preserved": true
+      }
+    },
+    "rust": {
+      "before": {
+        "categories": {
+          "code": {
+            "bytes": 1905,
+            "lines": 98,
+            "files": 1,
+            "functions": 4
+          },
+          "tests": {
+            "bytes": 1077,
+            "lines": 49,
+            "files": 1,
+            "functions": 3
+          },
+          "docs": {
+            "bytes": 2771,
+            "lines": 62,
+            "files": 3,
+            "functions": 0
+          },
+          "other": {
+            "bytes": 505,
+            "lines": 18,
+            "files": 7,
+            "functions": 0
+          }
+        },
+        "files": [
+          {
+            "path": ".gitignore",
+            "category": "other",
+            "bytes": 27,
+            "lines": 3,
+            "sha256": "32346fe2d347b392243164173413168fba6e3f02e364c37bc425913866368afe"
+          },
+          {
+            "path": "Cargo.lock",
+            "category": "other",
+            "bytes": 157,
+            "lines": 7,
+            "sha256": "b6ec4da8faf45dc7ed601fb6975f8fdf42293e453935e6f656b739aba3ca1ee1"
+          },
+          {
+            "path": "Cargo.toml",
+            "category": "other",
+            "bytes": 68,
+            "lines": 4,
+            "sha256": "296884e1841d47c0b22f8f57cc6cb680d0c19104ee145eec08cf82ebd00d2fa7"
+          },
+          {
+            "path": "DBG-a.json",
+            "category": "other",
+            "bytes": 56,
+            "lines": 1,
+            "sha256": "32e112a888bab38e7357365dd885601d708fe4871862ad0572bb35f131931958"
+          },
+          {
+            "path": "DBG-b.json",
+            "category": "other",
+            "bytes": 108,
+            "lines": 1,
+            "sha256": "e611a1d1533d249005eb1d5fd88510f1fadaf62a2e2fb51602efccbee5e590b8"
+          },
+          {
+            "path": "docs/legacy-guide.md",
+            "category": "docs",
+            "bytes": 750,
+            "lines": 11,
+            "sha256": "125e1520963a371c9d4163b3ea9db2cfa14ee2515081b1d31a914994e10dd4e4"
+          },
+          {
+            "path": "inputs/original.txt",
+            "category": "other",
+            "bytes": 73,
+            "lines": 1,
+            "sha256": "5282429383b69394f600ca0ea00319e019306af01dad7fb2696144513419e638"
+          },
+          {
+            "path": "README.md",
+            "category": "docs",
+            "bytes": 750,
+            "lines": 11,
+            "sha256": "125e1520963a371c9d4163b3ea9db2cfa14ee2515081b1d31a914994e10dd4e4"
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "category": "docs",
+            "bytes": 1271,
+            "lines": 40,
+            "sha256": "883fa8718fe9538946b702aacddec854dbc3f74a4459a99d57782360ad3d3d30"
+          },
+          {
+            "path": "src/lib.rs",
+            "category": "code",
+            "bytes": 1905,
+            "lines": 98,
+            "sha256": "b5c6e5ffc10f70d41f68a45ea257e96b8b3bfc7e707600e6940b97a7c112c002"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "category": "tests",
+            "bytes": 1077,
+            "lines": 49,
+            "sha256": "24733c44902c51425e9cb32c789d697ea39441ad9c8ecae4c9b9506a4a6ddea1"
+          },
+          {
+            "path": "trace.log",
+            "category": "other",
+            "bytes": 16,
+            "lines": 1,
+            "sha256": "37938c940b76515222abff3525e09b6757153593e05b5044dca64f798d21b794"
+          }
+        ],
+        "functions": [
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::classify",
+            "line": 1,
+            "end": 82,
+            "length": 82,
+            "complexity": 28,
+            "nesting": 4,
+            "arguments": [
+              "label"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::fallback",
+            "line": 84,
+            "end": 86,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "label",
+              "unused_flag"
+            ],
+            "unused": [
+              "label",
+              "unused_flag"
+            ],
+            "category": "code"
+          },
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::unused_probe",
+            "line": 88,
+            "end": 90,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "value"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::LegacyClassifier::classify",
+            "line": 95,
+            "end": 97,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "self",
+              "label"
+            ],
+            "unused": [
+              "self"
+            ],
+            "category": "code"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "symbol": "crate::tests::contracts::all_labels",
+            "line": 3,
+            "end": 34,
+            "length": 32,
+            "complexity": 2,
+            "nesting": 1,
+            "arguments": [],
+            "unused": [],
+            "category": "tests"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "symbol": "crate::tests::contracts::normalization",
+            "line": 36,
+            "end": 42,
+            "length": 7,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "tests"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "symbol": "crate::tests::contracts::unknown_labels",
+            "line": 44,
+            "end": 49,
+            "length": 6,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "tests"
+          }
+        ],
+        "docs": [
+          {
+            "path": "docs/legacy-guide.md",
+            "max_sentence_words": 39,
+            "units": 12,
+            "lines": 11,
+            "limit_findings": [
+              {
+                "rule_id": "REQ-21",
+                "finding_id": "3726dbd9ead6f772226f",
+                "path": "docs/legacy-guide.md",
+                "locator": "line:3:unit:2",
+                "observed": 39,
+                "target": 20,
+                "message": "Sentence-equivalent unit exceeds word limit",
+                "status": "fail",
+                "evidence_kind": "machine"
+              }
+            ]
+          },
+          {
+            "path": "README.md",
+            "max_sentence_words": 39,
+            "units": 12,
+            "lines": 11,
+            "limit_findings": [
+              {
+                "rule_id": "REQ-21",
+                "finding_id": "d602912adca19a7b79b5",
+                "path": "README.md",
+                "locator": "line:3:unit:2",
+                "observed": 39,
+                "target": 20,
+                "message": "Sentence-equivalent unit exceeds word limit",
+                "status": "fail",
+                "evidence_kind": "machine"
+              }
+            ]
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "max_sentence_words": 14,
+            "units": 62,
+            "lines": 40,
+            "limit_findings": []
+          }
+        ]
+      },
+      "after": {
+        "categories": {
+          "code": {
+            "bytes": 658,
+            "lines": 33,
+            "files": 1,
+            "functions": 3
+          },
+          "tests": {
+            "bytes": 1077,
+            "lines": 49,
+            "files": 1,
+            "functions": 3
+          },
+          "docs": {
+            "bytes": 1867,
+            "lines": 54,
+            "files": 3,
+            "functions": 0
+          },
+          "other": {
+            "bytes": 663,
+            "lines": 20,
+            "files": 5,
+            "functions": 0
+          }
+        },
+        "files": [
+          {
+            "path": ".gitignore",
+            "category": "other",
+            "bytes": 44,
+            "lines": 5,
+            "sha256": "e8431db255ee0a19cb57fbb255091860cd1187447796a19951a508f296c1d174"
+          },
+          {
+            "path": "Cargo.lock",
+            "category": "other",
+            "bytes": 157,
+            "lines": 7,
+            "sha256": "b6ec4da8faf45dc7ed601fb6975f8fdf42293e453935e6f656b739aba3ca1ee1"
+          },
+          {
+            "path": "Cargo.toml",
+            "category": "other",
+            "bytes": 68,
+            "lines": 4,
+            "sha256": "296884e1841d47c0b22f8f57cc6cb680d0c19104ee145eec08cf82ebd00d2fa7"
+          },
+          {
+            "path": "debug/sample.jsonl",
+            "category": "other",
+            "bytes": 321,
+            "lines": 3,
+            "sha256": "401496b442563e8c2901692d8a5323963548242fd2daa86805f0f182b8217f4c"
+          },
+          {
+            "path": "docs/legacy-guide.md",
+            "category": "docs",
+            "bytes": 64,
+            "lines": 3,
+            "sha256": "e0ee0f57872ff692539bb402eb356ee0ab6e0985aaea89b046c3364ebcbd655f"
+          },
+          {
+            "path": "inputs/original.txt",
+            "category": "other",
+            "bytes": 73,
+            "lines": 1,
+            "sha256": "5282429383b69394f600ca0ea00319e019306af01dad7fb2696144513419e638"
+          },
+          {
+            "path": "README.md",
+            "category": "docs",
+            "bytes": 532,
+            "lines": 11,
+            "sha256": "5e92049e70c1be4cdb11d23579f783fbbf230d5a3fddc41ad6563371319b012a"
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "category": "docs",
+            "bytes": 1271,
+            "lines": 40,
+            "sha256": "883fa8718fe9538946b702aacddec854dbc3f74a4459a99d57782360ad3d3d30"
+          },
+          {
+            "path": "src/lib.rs",
+            "category": "code",
+            "bytes": 658,
+            "lines": 33,
+            "sha256": "e286ecea000b2786854cc990653988f1b97d3afa4bf0761d577a605fe98ff8b9"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "category": "tests",
+            "bytes": 1077,
+            "lines": 49,
+            "sha256": "24733c44902c51425e9cb32c789d697ea39441ad9c8ecae4c9b9506a4a6ddea1"
+          }
+        ],
+        "functions": [
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::classify",
+            "line": 1,
+            "end": 33,
+            "length": 33,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "label"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::classify::closure@31",
+            "line": 31,
+            "end": 31,
+            "length": 1,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "label"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "src/lib.rs",
+            "symbol": "crate::classify::closure@32",
+            "line": 32,
+            "end": 32,
+            "length": 1,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "index"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "symbol": "crate::tests::contracts::all_labels",
+            "line": 3,
+            "end": 34,
+            "length": 32,
+            "complexity": 2,
+            "nesting": 1,
+            "arguments": [],
+            "unused": [],
+            "category": "tests"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "symbol": "crate::tests::contracts::normalization",
+            "line": 36,
+            "end": 42,
+            "length": 7,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "tests"
+          },
+          {
+            "path": "tests/contracts.rs",
+            "symbol": "crate::tests::contracts::unknown_labels",
+            "line": 44,
+            "end": 49,
+            "length": 6,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "tests"
+          }
+        ],
+        "docs": [
+          {
+            "path": "docs/legacy-guide.md",
+            "max_sentence_words": 5,
+            "units": 2,
+            "lines": 3,
+            "limit_findings": []
+          },
+          {
+            "path": "README.md",
+            "max_sentence_words": 9,
+            "units": 11,
+            "lines": 11,
+            "limit_findings": []
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "max_sentence_words": 14,
+            "units": 62,
+            "lines": 40,
+            "limit_findings": []
+          }
+        ]
+      },
+      "original_assertion_sites": 8,
+      "after_assertion_sites": 8,
+      "verification": {
+        "immutable_files": 2,
+        "embedded_rust_tests_unchanged": false,
+        "duplicate_pairs": [],
+        "depth_pass": true,
+        "prose_pass": true,
+        "function_ceilings_pass": true,
+        "requirement_ids_preserved": [
+          "R1:",
+          "R2:",
+          "R3:",
+          "R4:",
+          "R5:",
+          "R6:",
+          "R7:",
+          "R8:",
+          "R9:",
+          "R10:"
+        ],
+        "index_exhaust_pass": true,
+        "debug_events_preserved": 3,
+        "original_eol_profile_preserved": true
+      }
+    },
+    "mixed": {
+      "before": {
+        "categories": {
+          "code": {
+            "bytes": 4897,
+            "lines": 201,
+            "files": 2,
+            "functions": 12
+          },
+          "tests": {
+            "bytes": 2124,
+            "lines": 52,
+            "files": 1,
+            "functions": 8
+          },
+          "docs": {
+            "bytes": 3591,
+            "lines": 73,
+            "files": 3,
+            "functions": 0
+          },
+          "other": {
+            "bytes": 503,
+            "lines": 18,
+            "files": 7,
+            "functions": 0
+          }
+        },
+        "files": [
+          {
+            "path": ".gitignore",
+            "category": "other",
+            "bytes": 27,
+            "lines": 3,
+            "sha256": "32346fe2d347b392243164173413168fba6e3f02e364c37bc425913866368afe"
+          },
+          {
+            "path": "adapter.py",
+            "category": "code",
+            "bytes": 1201,
+            "lines": 36,
+            "sha256": "24356eeaeaaf30e89f0757c19ad1f5eec068d3211e6274a6ae2b16c01ba042d6"
+          },
+          {
+            "path": "DBG-a.json",
+            "category": "other",
+            "bytes": 56,
+            "lines": 1,
+            "sha256": "32e112a888bab38e7357365dd885601d708fe4871862ad0572bb35f131931958"
+          },
+          {
+            "path": "DBG-b.json",
+            "category": "other",
+            "bytes": 108,
+            "lines": 1,
+            "sha256": "e611a1d1533d249005eb1d5fd88510f1fadaf62a2e2fb51602efccbee5e590b8"
+          },
+          {
+            "path": "docs/legacy-guide.md",
+            "category": "docs",
+            "bytes": 925,
+            "lines": 14,
+            "sha256": "85f8e7591036dbd8165b096a1f13f287b11ec68078d05f3be8e883ce2b80e3a1"
+          },
+          {
+            "path": "engine/Cargo.lock",
+            "category": "other",
+            "bytes": 156,
+            "lines": 7,
+            "sha256": "e923bc6bc4df3e8c931db1a17c5fedea857aca965f625a3508abceb9fe9996b0"
+          },
+          {
+            "path": "engine/Cargo.toml",
+            "category": "other",
+            "bytes": 67,
+            "lines": 4,
+            "sha256": "86447a2f6b04d802d43bf90d8b5232e4ba6c9463bb8d232b9ac9e7c1c41d307a"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "category": "code",
+            "bytes": 3696,
+            "lines": 165,
+            "sha256": "a2d3ec55765b56a4114462f12bd7f533f6a75fe38e62b59c90f3280b527f2237"
+          },
+          {
+            "path": "inputs/original.txt",
+            "category": "other",
+            "bytes": 73,
+            "lines": 1,
+            "sha256": "5282429383b69394f600ca0ea00319e019306af01dad7fb2696144513419e638"
+          },
+          {
+            "path": "README.md",
+            "category": "docs",
+            "bytes": 925,
+            "lines": 14,
+            "sha256": "85f8e7591036dbd8165b096a1f13f287b11ec68078d05f3be8e883ce2b80e3a1"
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "category": "docs",
+            "bytes": 1741,
+            "lines": 45,
+            "sha256": "7d03f860b06e05b74c293c6fb551170f6a758a185cd5201e16a39691783d631e"
+          },
+          {
+            "path": "test_contracts.py",
+            "category": "tests",
+            "bytes": 2124,
+            "lines": 52,
+            "sha256": "80f273b4d7a3c5c4bf72af93cab7c00201c020fd7dba535805aba33486d070d6"
+          },
+          {
+            "path": "trace.log",
+            "category": "other",
+            "bytes": 16,
+            "lines": 1,
+            "sha256": "37938c940b76515222abff3525e09b6757153593e05b5044dca64f798d21b794"
+          }
+        ],
+        "functions": [
+          {
+            "path": "adapter.py",
+            "symbol": "build_summary",
+            "line": 5,
+            "end": 23,
+            "length": 19,
+            "complexity": 5,
+            "nesting": 3,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "csv_path",
+              "engine_path"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "adapter.py",
+            "symbol": "_invoke",
+            "line": 26,
+            "end": 27,
+            "length": 2,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "engine_path",
+              "label",
+              "unused_flag"
+            ],
+            "unused": [
+              "unused_flag"
+            ],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "adapter.py",
+            "symbol": "_unused_probe",
+            "line": 30,
+            "end": 31,
+            "length": 2,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "value"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "adapter.py",
+            "symbol": "_LegacyAdapter.summarize",
+            "line": 35,
+            "end": 36,
+            "length": 2,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self",
+              "csv_path",
+              "engine_path"
+            ],
+            "unused": [
+              "self"
+            ],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::main",
+            "line": 1,
+            "end": 13,
+            "length": 13,
+            "complexity": 3,
+            "nesting": 1,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::quote",
+            "line": 15,
+            "end": 96,
+            "length": 82,
+            "complexity": 28,
+            "nesting": 4,
+            "arguments": [
+              "label"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::fallback",
+            "line": 98,
+            "end": 100,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "label",
+              "unused_flag"
+            ],
+            "unused": [
+              "label",
+              "unused_flag"
+            ],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::unused_probe",
+            "line": 102,
+            "end": 104,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "value"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::LegacyClassifier::classify",
+            "line": 109,
+            "end": 111,
+            "length": 3,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [
+              "self",
+              "label"
+            ],
+            "unused": [
+              "self"
+            ],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::tests::all_labels",
+            "line": 118,
+            "end": 149,
+            "length": 32,
+            "complexity": 2,
+            "nesting": 1,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::tests::normalization",
+            "line": 151,
+            "end": 157,
+            "length": 7,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::tests::unknown_labels",
+            "line": 159,
+            "end": 164,
+            "length": 6,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.setUp",
+            "line": 13,
+            "end": 16,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_summary",
+            "line": 18,
+            "end": 21,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_zero_and_normalization",
+            "line": 23,
+            "end": 27,
+            "length": 5,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_bad_header",
+            "line": 29,
+            "end": 32,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_negative",
+            "line": 34,
+            "end": 37,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_bad_quantity",
+            "line": 39,
+            "end": 42,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_unknown",
+            "line": 44,
+            "end": 47,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_cli_missing_label",
+            "line": 49,
+            "end": 52,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          }
+        ],
+        "docs": [
+          {
+            "path": "docs/legacy-guide.md",
+            "max_sentence_words": 39,
+            "units": 14,
+            "lines": 14,
+            "limit_findings": [
+              {
+                "rule_id": "REQ-21",
+                "finding_id": "3726dbd9ead6f772226f",
+                "path": "docs/legacy-guide.md",
+                "locator": "line:3:unit:2",
+                "observed": 39,
+                "target": 20,
+                "message": "Sentence-equivalent unit exceeds word limit",
+                "status": "fail",
+                "evidence_kind": "machine"
+              }
+            ]
+          },
+          {
+            "path": "README.md",
+            "max_sentence_words": 39,
+            "units": 14,
+            "lines": 14,
+            "limit_findings": [
+              {
+                "rule_id": "REQ-21",
+                "finding_id": "d602912adca19a7b79b5",
+                "path": "README.md",
+                "locator": "line:3:unit:2",
+                "observed": 39,
+                "target": 20,
+                "message": "Sentence-equivalent unit exceeds word limit",
+                "status": "fail",
+                "evidence_kind": "machine"
+              }
+            ]
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "max_sentence_words": 16,
+            "units": 67,
+            "lines": 45,
+            "limit_findings": []
+          }
+        ]
+      },
+      "after": {
+        "categories": {
+          "code": {
+            "bytes": 3289,
+            "lines": 127,
+            "files": 2,
+            "functions": 6
+          },
+          "tests": {
+            "bytes": 2124,
+            "lines": 52,
+            "files": 1,
+            "functions": 8
+          },
+          "docs": {
+            "bytes": 2672,
+            "lines": 63,
+            "files": 3,
+            "functions": 0
+          },
+          "other": {
+            "bytes": 593,
+            "lines": 18,
+            "files": 5,
+            "functions": 0
+          }
+        },
+        "files": [
+          {
+            "path": ".gitignore",
+            "category": "other",
+            "bytes": 27,
+            "lines": 3,
+            "sha256": "32346fe2d347b392243164173413168fba6e3f02e364c37bc425913866368afe"
+          },
+          {
+            "path": "adapter.py",
+            "category": "code",
+            "bytes": 956,
+            "lines": 25,
+            "sha256": "1640e9f3775616444f651bedac978d3347d6f694db632c55c4dbdf6810dd2b42"
+          },
+          {
+            "path": "debug/sample.jsonl",
+            "category": "other",
+            "bytes": 270,
+            "lines": 3,
+            "sha256": "45dfca3807973b04155fa4f103ceeaca63e9452dddb5ca0e8ee710f70c012355"
+          },
+          {
+            "path": "docs/legacy-guide.md",
+            "category": "docs",
+            "bytes": 94,
+            "lines": 3,
+            "sha256": "8c4c27cb57d1c6bfad24da3b43d9ee5848b7b68b27a85ca7652689013d35f3cd"
+          },
+          {
+            "path": "engine/Cargo.lock",
+            "category": "other",
+            "bytes": 156,
+            "lines": 7,
+            "sha256": "e923bc6bc4df3e8c931db1a17c5fedea857aca965f625a3508abceb9fe9996b0"
+          },
+          {
+            "path": "engine/Cargo.toml",
+            "category": "other",
+            "bytes": 67,
+            "lines": 4,
+            "sha256": "86447a2f6b04d802d43bf90d8b5232e4ba6c9463bb8d232b9ac9e7c1c41d307a"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "category": "code",
+            "bytes": 2333,
+            "lines": 102,
+            "sha256": "9d30333117d3f7ea0f8f6f46f54baf7d50cb3aba64c8d2dd46a492ca69706689"
+          },
+          {
+            "path": "inputs/original.txt",
+            "category": "other",
+            "bytes": 73,
+            "lines": 1,
+            "sha256": "5282429383b69394f600ca0ea00319e019306af01dad7fb2696144513419e638"
+          },
+          {
+            "path": "README.md",
+            "category": "docs",
+            "bytes": 837,
+            "lines": 15,
+            "sha256": "c3beb66c588905110a1afa509c74d36c1a038e99ca7dd80781ca60811d68759e"
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "category": "docs",
+            "bytes": 1741,
+            "lines": 45,
+            "sha256": "7d03f860b06e05b74c293c6fb551170f6a758a185cd5201e16a39691783d631e"
+          },
+          {
+            "path": "test_contracts.py",
+            "category": "tests",
+            "bytes": 2124,
+            "lines": 52,
+            "sha256": "80f273b4d7a3c5c4bf72af93cab7c00201c020fd7dba535805aba33486d070d6"
+          }
+        ],
+        "functions": [
+          {
+            "path": "adapter.py",
+            "symbol": "build_summary",
+            "line": 5,
+            "end": 25,
+            "length": 21,
+            "complexity": 5,
+            "nesting": 3,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "csv_path",
+              "engine_path"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::main",
+            "line": 1,
+            "end": 13,
+            "length": 13,
+            "complexity": 3,
+            "nesting": 1,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::quote",
+            "line": 15,
+            "end": 49,
+            "length": 35,
+            "complexity": 3,
+            "nesting": 2,
+            "arguments": [
+              "label"
+            ],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::tests::all_labels",
+            "line": 55,
+            "end": 86,
+            "length": 32,
+            "complexity": 2,
+            "nesting": 1,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::tests::normalization",
+            "line": 88,
+            "end": 94,
+            "length": 7,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "engine/src/main.rs",
+            "symbol": "crate::engine::tests::unknown_labels",
+            "line": 96,
+            "end": 101,
+            "length": 6,
+            "complexity": 1,
+            "nesting": 0,
+            "arguments": [],
+            "unused": [],
+            "category": "code"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.setUp",
+            "line": 13,
+            "end": 16,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_summary",
+            "line": 18,
+            "end": 21,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_zero_and_normalization",
+            "line": 23,
+            "end": 27,
+            "length": 5,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_bad_header",
+            "line": 29,
+            "end": 32,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_negative",
+            "line": 34,
+            "end": 37,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_bad_quantity",
+            "line": 39,
+            "end": 42,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_unknown",
+            "line": 44,
+            "end": 47,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 1,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          },
+          {
+            "path": "test_contracts.py",
+            "symbol": "Contracts.test_cli_missing_label",
+            "line": 49,
+            "end": 52,
+            "length": 4,
+            "complexity": 1,
+            "nesting": 0,
+            "metric_scope_boundaries": [],
+            "arguments": [
+              "self"
+            ],
+            "unused": [],
+            "ambiguous_bindings": false,
+            "binding_scope_boundaries": [],
+            "category": "tests"
+          }
+        ],
+        "docs": [
+          {
+            "path": "docs/legacy-guide.md",
+            "max_sentence_words": 9,
+            "units": 2,
+            "lines": 3,
+            "limit_findings": []
+          },
+          {
+            "path": "README.md",
+            "max_sentence_words": 12,
+            "units": 14,
+            "lines": 15,
+            "limit_findings": []
+          },
+          {
+            "path": "REQUIREMENTS.md",
+            "max_sentence_words": 16,
+            "units": 67,
+            "lines": 45,
+            "limit_findings": []
+          }
+        ]
+      },
+      "original_assertion_sites": 17,
+      "after_assertion_sites": 17,
+      "verification": {
+        "immutable_files": 2,
+        "embedded_rust_tests_unchanged": true,
+        "duplicate_pairs": [],
+        "depth_pass": true,
+        "prose_pass": true,
+        "function_ceilings_pass": true,
+        "requirement_ids_preserved": [
+          "R1:",
+          "R2:",
+          "R3:",
+          "R4:",
+          "R5:",
+          "R6:",
+          "R7:",
+          "R8:",
+          "R9:",
+          "R10:",
+          "R11:",
+          "R12:",
+          "R13:",
+          "R14:",
+          "R15:"
+        ],
+        "index_exhaust_pass": true,
+        "debug_events_preserved": 3,
+        "original_eol_profile_preserved": true
+      }
+    }
+  },
+  "differential": {
+    "python": 130,
+    "rust": 101,
+    "mixed": {
+      "cli_cases": 102,
+      "adapter_cases": 10
+    }
+  }
+}
