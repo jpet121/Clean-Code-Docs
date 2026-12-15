@@ -51,9 +51,6 @@ Keep tests, documentation, and other-file growth visible alongside code savings.
 
 Run this step after the build works and before delivery or release.
 Keep original sources, recovery copies, private jobs, environments, and run outputs outside public source publication.
-Use [Requirements Tasker](https://github.com/jpet121/Requirements-Tasker),
-[Simplest Solution Tasker](https://github.com/jpet121/Simplest-Solution-Tasker),
-and [Human Workflow Tasker](https://github.com/jpet121/Human-Workflow-Tasker) for the preceding stages when useful.
 Use this skill independently when those stages already exist elsewhere.
 
 Use the [MIT license](LICENSE) for this distribution.
