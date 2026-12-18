@@ -4,79 +4,52 @@ description: Clean Python/Rust code and docs after a working build. Preserve beh
 ---
 
 # Clean code and docs
+Use standalone with existing tools before delivery or on request.
+Review instructions, requirements, entrypoints, tests, selected solution and complete file responsibilities.
+Respect Python, Rust or mixed sources and mandates. Distinguish product languages, utilities, compilers and user runtimes.
+Install only necessary, authorized prerequisites. Before editing, identify maintained sources, protected originals, generated artifacts and unsupported scope.
+Save recoverable baseline bytes, category totals, callable/prose metrics and real test results outside maintained source.
+Freeze code/tests/docs/other categories. Count mixed implementation/test modules as code and disclose embedded tests.
+Exclude environments, outputs and archives consistently. Resolve deletion targets within the authorized root.
+Preserve unrelated work, originals, provenance, requirement IDs/meaning and `REQUIREMENTS.md`.
+Change protected wording only with authorization, retaining originals and clause mappings.
 
-Apply this final cleanup step before delivery, or when the user requests cleanup of an existing project.
-Use this file independently of any BUILD folder, custom audit application, or companion skill.
-Use the host agent's available file, execution, analysis, and visualization tools.
+## Clean and measure
+Preserve behavior, outputs, errors, invariants, interfaces, signatures, entrypoints, callbacks and necessary component/integration boundaries.
+Follow approved class policy. Simplify redundant paths. Remove dead code, unused arguments, needless single-implementation abstractions and pure forwarders.
+Inline helpers/modules under 25 lines unless reused at ≥3 distinct resolved sites.
+Ignore loop iterations and hypothetical callers. Report contract conflicts without disguising unused arguments.
 
-## Establish scope and protect behavior
+Limit each callable to 40 physical lines including decorators, attributes, comments and blanks. Measure nested callables separately.
+Cap control nesting at 3 across conditionals, loops, contexts, exceptions, matches and comprehension generators.
+Cap cyclomatic complexity at 8. Add independent decisions to one.
+Count conditions, loop tests, exception handlers, conditional expressions, guards and short-circuit alternatives.
+Include comprehension generators and filters, plus match alternatives after the first.
 
-Read project instructions, requirements, entrypoints, existing tests, and the selected solution when available.
-Identify Python only, Rust only, or Python + Rust from actual sources; preserve language mandates and necessary component boundaries.
-Separate product languages from incidental utilities, build compilers, and end-user runtimes.
-Use existing tools; install project prerequisites only when authorized and needed for actual execution.
-Declare maintained sources, protected originals, generated artifacts, and unsupported scope before editing.
-Preserve unrelated work, original test assertions, requirement IDs/meaning, and required interfaces.
-Revise protected source wording only under actual authorization; retain its original version and clause mapping.
-Capture recoverable baseline bytes, category totals, callable metrics, prose metrics, and actual test results outside maintained source.
-Freeze code, tests, docs, and other classifications; count mixed implementation/test modules as code and disclose embedded tests.
-Resolve deletion targets inside the authorized root; preserve original data and required provenance.
+Confirm exact duplicates bytewise. Eliminate them and near duplicates scoring strictly above 80%.
+Compare normalized UTF-8 lines or other data bytes using maximum bidirectional SequenceMatcher ratio with autojunk disabled.
+Verify pointer targets, native aliases and actual consumers before replacing copies with supported pointers.
+Limit directory depth below root to three. Eliminate maintained orphans by checking actual entrypoint, document and script reachability.
+Remove indexed/committed `__pycache__`, `.pyc`, `.log` and fragmented `DBG-*.json` artifacts. Report untracked observations separately.
+Merge debug fragments into one lossless JSONL stream per run retaining counts, values, provenance and run associations.
 
-## Keep the hard targets
+Cap each prompt/document at 120 physical lines and sentence-equivalent units at 20 lexical words.
+Inspect wrapped paragraphs, table cells, docstrings, prompts and natural-language code spans.
+Use imperative active voice. Cut filler, hedging and repeated code-enforced rules. Preserve meaning, quotations, factual uncertainty and authority boundaries.
 
-- Eliminate dead code and unused arguments.
-- Remove unnecessary single-implementation abstractions and pure forwarding wrappers.
-- Retain substantive behavior, required invariants, and necessary integration boundaries under the approved class policy.
-- Limit functions to 40 physical lines, control-flow nesting to 3, and cyclomatic complexity to 8.
-- Inline helpers/modules below 25 lines unless reused at least 3 distinct resolved times.
-- Preserve required entrypoints, callbacks, and external signatures; report genuine contract conflicts instead of disguising unused arguments.
-- Preserve every original assertion in `test_*.py`, applicable Rust tests, and `REQUIREMENTS.md`; require actual passing tests.
-- Eliminate exact duplicates and near-duplicate content scoring strictly above 80%; use supported path pointers instead of copies.
-- Verify pointer destinations, native aliases, and actual consumers before removing copies.
-- Limit containing-directory depth to 3 beneath the project root.
-- Eliminate orphaned maintained files through actual entrypoint/document/script reachability.
-- Eliminate committed/indexed `__pycache__`, `.pyc`, `.log`, and fragmented `DBG-*.json` artifacts.
-- Consolidate debug records into one lossless JSONL stream per run; preserve counts, values, provenance, and run associations.
-- Limit each prompt/document file to 120 physical lines and each sentence-equivalent prose unit to 20 lexical words.
-- Use imperative active voice; eliminate narrative filler, hedging, and redundant narration of code-enforced rules.
-- Preserve necessary meaning, source quotations, factual uncertainty, and actual authority boundaries.
+## Verify
+Keep original tests and assertions intact, including `test_*.py` and applicable Rust tests.
+Add regressions only for meaningful gaps or defects. Recheck failures, valid neighbors and interactions after each substantive fix.
+Require passing Python and/or Rust suites using required native tools. Test both suites and real integration for current mixed builds.
+Rerun affected checks after final edits. Justify unchanged evidence reuse by dependencies or scope.
+Mark missing tools, unsupported syntax and unresolved requirements incomplete. Stop and report on verified compliance, already-clean projects or genuine blockers.
+Report reduction separately. Claim bloat elimination only if code/docs and total bytes shrink, including tests and other files.
+Reject gains from reclassification, relocation, newline conversion, minification, padding or weakened contracts.
 
-## Measure consistently
-
-Count callable spans with decorators/attributes, comments, and blanks; measure nested callables separately.
-Count nesting through conditional, loop, context, exception, match, and comprehension control flow.
-Measure cyclomatic complexity as one plus independent decisions.
-Count conditions, loop conditions, exception handlers, conditional expressions, guards, short-circuit alternatives, and comprehension generators/filters.
-Count match alternatives after the first; disclose the counting profile and unsupported syntax.
-Count resolved reuse sites, not loop iterations or invented callers.
-Compare UTF-8 text by normalized lines and other content by bytes; confirm exact duplicates through byte equality.
-Use the maximum forward/reverse SequenceMatcher ratio with autojunk disabled for the 80% comparison.
-Inspect paragraphs across wrapped lines, table cells, docstrings, prompts, and natural-language code spans without hiding prose.
-Keep exact locations and limits visible; separate machine measurements, source judgments, and unavailable verification.
-Distinguish indexed exhaust from untracked observations; preserve genuinely protected inputs and disclose their exclusions.
-Exclude environments, run outputs, and archives consistently; retain test growth and other-file changes in total net savings.
-Reject gains manufactured through category changes, relocation, line-ending conversion, minification, padding, or weakened contracts.
-
-## Apply and verify cleanup
-
-Review complete files and their responsibilities; retain precise findings without per-symbol attestation bookkeeping.
-Remove supported redundancies and simplify actual behavior paths; preserve observable outputs, error cases, and necessary boundaries.
-Keep original tests intact; add regression coverage only for a meaningful uncovered behavior or discovered defect.
-Recheck failing cases, valid neighbors, and affected interactions after each substantive repair.
-Run actual Python tests for Python projects and actual Rust tests for Rust projects.
-For mixed projects, execute both language suites and their real integration path against the current build.
-Use required native compilers/runners; retain missing capabilities and unresolved requirements as incomplete.
-Rerun affected checks after final edits; reuse unchanged evidence only with a concrete dependency/scope reason.
-Stop when scoped targets and tests pass; report already-clean projects and genuine blockers without cosmetic repair loops.
-Report compliance separately from reduction; require smaller code/docs and positive total savings before claiming bloat elimination.
-
-## Deliver the visual dashboard
-
-Show the actual visual in the conversation; retain a portable SVG/HTML chart when the host lacks inline rendering.
-Use measured baseline/current data; label controlled trials, missing measurements, source scope, and counting profiles.
-Show code, tests, docs, and other bytes, physical lines, file counts, deltas, and total net change separately.
-Plot before/after sentence lengths by document; mark the 20-word ceiling.
-Plot before/after function lengths, nesting, and complexity by callable; mark the 40/3/8 ceilings.
-Show actual tests, preserved assertions, duplicate findings, exclusions, conflicts, and unresolved checks.
-Include function/file growth and unchanged or increased totals; claim no unmeasured token, runtime, or disk-allocation savings.
-Keep a concise supporting result with source identities and real test transcripts; provide the visual alongside it.
+## Show results
+Show measured visuals in chat. Keep portable SVG/HTML if rendering fails.
+Show before/after bytes, physical lines, file counts and deltas by category. Include total net change.
+Plot before/after sentence lengths per document and length/nesting/complexity per callable against 20 and 40/3/8 limits.
+Include function/file growth and unchanged or increased totals. Claim only measured token, runtime or disk allocation savings.
+Label trials, scope, counting profile, exclusions, exact locations, limits, tests, assertion preservation, duplicates and conflicts.
+Separate measurements, judgments and missing verification. Supply concise results with source identities and actual test transcripts.

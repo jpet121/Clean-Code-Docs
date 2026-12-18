@@ -1,56 +1,32 @@
 # Clean code and docs
 
-Tighten a working build without breaking its behavior, requirements, or tests.
-Use one standalone [SKILL.md](SKILL.md) with a capable file-access coding agent.
-Finish with measured code and prose visuals, plus actual test results.
+Clean a working Python, Rust or mixed project before delivery.
+Preserve behavior and original tests. See measured changes in code, prose and source size.
 
 ## Start
 
-Download `SKILL.md` alone, or clone this repository for the examples and validation evidence.
-Open your project in an agent with file access and command execution.
-Supply this prompt:
+Download [SKILL.md](SKILL.md) alone and give a coding agent file and command access.
+Use this prompt.
 
 ```text
-Read /path/to/clean-code-docs/SKILL.md.
-Clean /path/to/my-project as the final build step.
-Preserve functionality, original assertions, requirement meaning, and required interfaces.
-Run the existing tests and show the before-and-after visual dashboard.
+Read /path/to/clean-code-docs/SKILL.md and clean /path/to/my-project.
+Run the tests and show the before-and-after dashboard.
 ```
 
-Alternatively, install the folder through your agent's skill installer and invoke `$clean-code-docs`.
-Use the existing project compilers and test runners.
-Choose Python only, Rust only, or Python + Rust from the actual solution and language mandates.
-Run both suites and their real integration path for mixed projects.
-Expect no Python package, Rust binary, custom auditor, or BUILD folder dependency from this skill itself.
+Alternatively, install this folder through your agent's skill installer and invoke `$clean-code-docs`.
+Supply the project's compilers and test runners. Mixed builds require both suites and their integration path.
+The skill needs no companion tools or BUILD folder.
+Keep originals, recovery copies, private jobs, environments and run outputs outside public releases.
 
-## See the cleanup
+## Historical examples
 
-Inspect these measured, synthetic Python, Rust, and mixed-project trials.
-Compare every original assertion against the cleaned build; preserve the original test sources.
-Read [validation scope and reproduction](VALIDATION.md) before interpreting these results.
+See [trial totals and limitations](VALIDATION.md) for three synthetic projects tested with the original skill.
+Open individual charts for details. Verify each new project's contracts and behavior independently.
 
 ![Before-and-after code length, complexity, and nesting by callable](assets/code-cleanup.svg)
 
 ![Before-and-after longest sentence by document](assets/docs-cleanup.svg)
 
 ![Source size separated into code, tests, docs, and other files](assets/source-size.svg)
-
-Inspect [the measured values](assets/results.json) and [the reproducible trial bundle](validation/trials.zip).
-Treat these examples as bounded evidence; verify your own project's behavior and supported syntax.
-
-## Keep the hard targets
-
-Apply the full thresholds, counting profile, protection rules, and visual requirements from `SKILL.md`.
-Remove dead code, unused arguments, redundant wrappers, duplicate content, orphaned files, and indexed build exhaust.
-Keep substantive classes, required invariants, and necessary integration boundaries.
-Report genuine contract conflicts and unavailable checks explicitly.
-Separate compliance from actual reduction; claim bloat elimination only when measured code/docs and total source shrink.
-Keep tests, documentation, and other-file growth visible alongside code savings.
-
-## Fit the workflow
-
-Run this step after the build works and before delivery or release.
-Keep original sources, recovery copies, private jobs, environments, and run outputs outside public source publication.
-Use this skill independently when those stages already exist elsewhere.
 
 Use the [MIT license](LICENSE) for this distribution.

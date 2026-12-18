@@ -1,28 +1,38 @@
-# Validation
+# Historical validation
 
-Inspect three synthetic, executable cleanup trials conducted on 2026-12-14.
-Read [the actual values](assets/results.json) and [reproduce the original and cleaned tests](validation/trials.zip).
-Treat the trial bundle as archived evidence, outside maintained skill source.
-Use `SKILL.md` alone for real cleanup; require no bundled validation machinery.
+These synthetic trials used the [original skill](https://github.com/jpet121/clean-code-docs/blob/7f7b916be45cae1b0a79334741e38462c25df4f0/SKILL.md) on 2026-12-14.
+They do not establish performance of the revised instructions.
+Use only `SKILL.md` for routine cleanup.
 
-## Verify behavior
+## Maintained source totals
 
-Run Python 3.14.5 and native Windows GNU Rust 1.100.1 / Cargo 1.100.1.
-Observe 5 Python tests, 3 Rust tests, and 3 Rust plus 7 Python integration tests in mixed mode.
-Preserve every original test file byte and the mixed project's embedded Rust test block.
-Preserve the quoted input specimen, requirement IDs/meaning, Unicode behavior, error cases, and public interfaces.
-Interpret mixed R2's library clause as inapplicable; preserve explicit CLI/Option behavior under R3 and R14.
-Compare 130 Python inputs, 101 native Rust inputs, 102 mixed CLI cases, and 10 adapter cases against original behavior.
-Include actual before/after command transcripts and source hashes in the trial bundle.
-Retain optional formatter absence separately; claim no formatter check.
+| Project | Bytes before | Bytes after | Reduction |
+| --- | ---: | ---: | ---: |
+| Python | 6,060 | 4,348 | 28.3% |
+| Rust | 6,258 | 4,265 | 31.8% |
+| Mixed | 11,115 | 8,678 | 21.9% |
 
-## Compare maintained source
+Totals include code, tests, docs and other files.
+Consult [raw measurements](assets/results.json) for callable details and the original skill hash.
+Use the [trial archive](validation/trials.zip) for reproduction, transcripts and source hashes.
 
-Read bytes and physical lines directly from the same source scope before and after.
-Freeze code, tests, docs, and other classifications; include embedded Rust tests within their implementation module.
-Include provenance growth and all other-file changes in net savings.
-Exclude compiler installations, environments, targets, Git internals, run outputs, and recovery archives consistently.
-Preserve original LF endings; claim no line-ending, token, runtime, or allocated-disk savings.
+## Behavior checks
+
+| Environment | Tests | Additional comparisons |
+| --- | --- | --- |
+| Python 3.14.5 | 5 | 130 inputs |
+| Windows GNU Rust and Cargo 1.100.1 | 3 | 101 inputs |
+| Mixed | 3 Rust and 7 Python integration | 102 CLI and 10 adapter cases |
+
+Trials preserved test bytes, embedded Rust tests, quoted input, requirements, Unicode handling, errors and public interfaces.
+Mixed R3 and R14 governed CLI and Option behavior. R2's library clause did not apply.
+The optional formatter was unavailable.
+
+## Source breakdown
+
+Counts include provenance growth and embedded tests within implementation files.
+They exclude compilers, environments, targets, Git internals, outputs and recovery archives.
+LF endings stayed unchanged. These measurements cover source size only.
 
 | Mode | Category | Bytes before | Bytes after | Lines before | Lines after | Files before/after | Functions before/after |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -39,24 +49,13 @@ Preserve original LF endings; claim no line-ending, token, runtime, or allocated
 | Mixed | docs | 3591 | 2672 | 73 | 63 | 3/3 | 0/0 |
 | Mixed | other | 503 | 593 | 18 | 18 | 7/5 | 0/0 |
 
-## Inspect the limits
+## Measurement limits
 
-Measure callable spans including attributes, decorators, comments, and blanks; measure nested callables separately.
-Count control nesting and independent decisions under the `SKILL.md` profile.
-Count one nesting level per comprehension generator; count filters as decisions within that scope.
-Measure wrapped paragraphs, table cells, and natural-language spans as sentence-equivalent prose units.
-Compare normalized text lines symmetrically with SequenceMatcher and autojunk disabled; flag scores strictly above 80%.
-Review source responsibilities, resolved reuse, required entrypoints, native test discovery, and actual file reachability.
-Verify compatibility pointers and one lossless JSONL stream per run, retaining repeated events and fragment provenance.
-Preserve required entrypoints and framework callbacks; inline no contract-bound module merely to satisfy a helper heuristic.
-Remove all seeded private forwarding wrappers, unused arguments, dead functions, and unnecessary classes.
-Observe zero remaining scoped ceiling, duplicate, depth, orphan, indexed-exhaust, or prose findings in these trials.
-Inspect [code](assets/code-cleanup.svg), [docs](assets/docs-cleanup.svg), and [source size](assets/source-size.svg) separately.
+See the original skill for callable spans, nesting, complexity, prose and symmetric duplicate scoring.
+Each comprehension generator adds one nesting level. Filters count as decisions within that scope.
+Review covered resolved reuse, required callbacks, native test discovery, reachability, compatibility pointers and lossless debug consolidation.
+The cleaned trials retained required entrypoints and removed seeded wrappers, unused arguments, dead functions and unnecessary classes.
+Review found no remaining scoped ceiling, duplicate, depth, orphan, indexed artifact or prose violations.
+Recheck supported syntax, protected contracts, integrations and tests on every new project.
 
-## Bound the claim
-
-Treat static measurements as measurements and source interpretation as review judgment.
-Generalize no universal correctness guarantee from these three controlled projects.
-Recheck each real project's supported syntax, native integrations, protected contracts, and original tests.
-Keep legal license text and historical validation sources intact; exclude those from prose rewriting.
-Validate skill metadata and every maintained Markdown document before publication.
+View [code](assets/code-cleanup.svg), [prose](assets/docs-cleanup.svg) or [source size](assets/source-size.svg).
