@@ -27,12 +27,23 @@ def check_skill():
 
 
 def check_link(path, target):
-    url = urlsplit(target)
+    require(target.strip(), f"{path.name}: empty link")
+    try:
+        url = urlsplit(target)
+        # Accessing port validates its syntax and range.
+        _ = url.port
+    except ValueError:
+        raise SystemExit(f"Invalid URL: {target}") from None
+    if target.lstrip().startswith("//"):
+        require(url.hostname, f"Invalid URL: {target}")
     if url.scheme:
         require(url.scheme in ("http", "https") and url.hostname, f"Invalid URL: {target}")
     elif url.path:
         dest = (path.parent / unquote(url.path)).resolve()
         require(ROOT in dest.parents and dest.is_file(), f"{path.name}: broken link {target}")
+
+
+WORDS = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")
 
 
 def check_document(path):
@@ -41,27 +52,34 @@ def check_document(path):
     require(len(lines) <= 120, f"{path.name} exceeds 120 lines")
     # Keep link labels in prose. Check inline image and link destinations separately.
     for target in re.findall(r"\]\(([^)]*)\)", text):
-        require(target, f"{path.name}: empty link")
         check_link(path, target)
     prose = re.sub(r"\]\([^)]*\)", "]", text)
     prose = re.sub(r"^---\n.*?\n---\n", "", prose, count=1, flags=re.S)
     # Join wrapped paragraphs, but count table cells, headings and list items separately.
     for unit in re.split(r"\n\s*\n|\||\n(?=[#*-] )|(?<=[.!?])\s+", prose):
-        words = re.findall(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*", unit)
-        require(len(words) <= 20, f"{path.name}: {len(words)} words in {unit.strip()!r}")
+        words = WORDS.findall(unit)
+        if len(words) > 20:
+            raise SystemExit(f"{path.name}: {len(words)} words in {unit.strip()!r}")
 
 
 def check_table(name, trial, report):
     before, after = (trial[phase]["categories"] for phase in ("before", "after"))
     a, b = (sum(row["bytes"] for row in side.values()) for side in (before, after))
     total = f"| {name} | {a:,} | {b:,} | {(1-b/a)*100:.1f}% |"
-    require(total in report, f"Expected trial total: {total}")
+    # Reject conflicting rows even when the correct values still appear.
+    prefix = re.compile(rf"^\s*\|?\s*{name}\s*\|")
+    totals, rows = [], []
+    for heading, matches in (("Maintained source totals", totals), ("Source breakdown", rows)):
+        section = report.partition(f"## {heading}\n")[2].partition("\n## ")[0]
+        matches.extend(line for line in section.splitlines() if prefix.match(line))
+    require(totals == [total], f"Expected trial total: {total}")
+    require(len(rows) == len(before), f"Unexpected row count for {name}")
     for category, old in before.items():
         new = after[category]
         values = [name, category, old["bytes"], new["bytes"], old["lines"], new["lines"]]
         values.extend(f"{old[k]}/{new[k]}" for k in ("files", "functions"))
         row = "| " + " | ".join(map(str, values)) + " |"
-        require(row in report, f"Expected source breakdown: {row}")
+        require(row in rows, f"Expected source breakdown: {row}")
 
 
 def check_evidence():

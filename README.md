@@ -1,22 +1,32 @@
 # Clean code and docs
 
-Clean a working Python, Rust or mixed project before delivery.
-Preserve behavior and original tests. See measured changes in code, prose and source size.
+Clean working Python, Rust or mixed projects while preserving behavior and tests. Compare code, prose and size before delivery.
 
 ## Start
-
-Download [SKILL.md](SKILL.md) alone and give a coding agent file and command access.
-Use this prompt.
-
+Give your coding agent [SKILL.md](SKILL.md), file access and command access.
 ```text
 Read /path/to/clean-code-docs/SKILL.md and clean /path/to/my-project.
 Run the tests and show the before-and-after dashboard.
 ```
+Alternatively, install this folder with your agent’s skill installer and invoke `$clean-code-docs`.
+Supply compilers and test runners. Mixed builds require both suites and integration checks.
+The skill works alone without a BUILD folder. Keep originals, backups, private jobs, environments and outputs outside public releases.
 
-Alternatively, install this folder through your agent's skill installer and invoke `$clean-code-docs`.
-Supply the project's compilers and test runners. Mixed builds require both suites and their integration path.
-The skill needs no companion tools or BUILD folder.
-Keep originals, recovery copies, private jobs, environments and run outputs outside public releases.
+## Optional tools
+Keep helpers beside the skill. Use [measure.py](measure.py) with Python 3.10+ for offline metrics and HTML charts.
+Follow [Python checks](PYTHON.md) for targeted edits, linked Markdown and test comparisons.
+For trusted Rust builds, use [expand.py](expand.py) with [Rust setup and counting rules](RUST.md).
+Compare workspace features, macro registrations, generated outputs and compiler tokens. See [focused checks](FOCUS.md) for scope and build reuse.
+
+## Measurement scope
+
+Use the helper on a reviewed, readable project copy. It never executes project code or tests.
+It reads regular files into memory and checks pairs of normalized lines or binary bytes.
+It skips Git metadata, common environments, build targets, caches and archives. Confirm exclusions before relying on totals.
+It rejects symlinks. Review aliases, external records and generated files separately.
+It treats Markdown and reStructuredText as docs. Review embedded tests, file roles, Markdown boundaries and Python AST counts.
+Review flagged Rust syntax and macros. Keep the report private whenever its transcripts, paths or metadata contain sensitive material.
+Check the command exit status before opening a redirected report.
 
 ## Historical examples
 

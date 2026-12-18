@@ -15,3 +15,16 @@ jobs:
           persist-credentials: false
       - name: Check skill metadata, links, document limits and trial evidence
         run: python3 -B .github/verify.py
+      - name: Check command entry points
+        run: |
+          for tool in expand python_focus extract_branch replace; do
+            python3 -B "$tool.py" --help > /dev/null
+          done
+      - name: Test verifier and optional measurement helper
+        run: python3 -B -m unittest discover -s .github
+      - name: Install Rust syntax parsers
+        run: python3 -m pip install --only-binary=:all: -r requirements-rust.txt
+      - name: Exercise Rust measurement with parsers installed
+        run: |
+          python3 -c "import tree_sitter, tree_sitter_rust"
+          python3 -B -m unittest discover -s .github
