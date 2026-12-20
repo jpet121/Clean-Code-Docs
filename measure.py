@@ -7,6 +7,7 @@ import itertools
 import json
 import re
 import sys
+import stat
 from difflib import Match, SequenceMatcher
 from html import escape
 from pathlib import Path
@@ -570,18 +571,33 @@ def test_modules(declarations, rows):
         rows[target].update(kind="tests", test_module=gated[target])
 
 
+def redirected(path):
+    info = path.lstat()
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def checked_paths(root, exclude=()):
+    """Reject redirects before descending, including Windows junctions."""
+    pending = [root]
+    while pending:
+        for path in pending.pop().iterdir():
+            if redirected(path):
+                raise ValueError(f"Review symlink or reparse point separately: {path.name}")
+            yield path
+            if path.name not in exclude and path.is_dir():
+                pending.append(path)
+
+
 def scan(root, *, hashes_only=False):
-    if not root.is_dir() or root.is_symlink():
+    if not root.is_dir() or redirected(root):
         raise ValueError("Expected a real project directory")
     declarations = {}
     files, rows, excluded = {}, {}, []
-    for path in sorted(root.rglob("*")):
+    for path in sorted(checked_paths(root, EXCLUDE)):
         rel = path.relative_to(root)
         name = rel.as_posix()
-        if any(part in EXCLUDE for part in rel.parts[:-1]):
-            continue
-        if path.is_symlink():
-            raise ValueError(f"Review symlink separately: {name}")
         if path.name in EXCLUDE or path.suffix in ARCHIVES:
             excluded.append(name)
             continue
@@ -821,6 +837,7 @@ def charts(title, snapshot):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     args = list(map(Path, sys.argv[1:]))
     if len(args) == 1:
         snapshot = scan(args[0])

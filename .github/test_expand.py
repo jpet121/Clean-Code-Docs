@@ -1,5 +1,6 @@
 """Offline guardrails and compiler-output fixtures. No toolchain execution."""
 import sys
+import subprocess
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
@@ -32,7 +33,13 @@ class CaptureTests(unittest.TestCase):
             (out / "data.rs").write_bytes(b"")
             (out / "skip.bin").write_bytes(b"")
             self.assertEqual(expand.generated(root, out), {"generated/data.rs": b""})
-            (out / "alias.rs").symlink_to(out / "data.rs")
+            if sys.platform == "win32":
+                target = root / "target-dir"
+                target.mkdir()
+                subprocess.run(["cmd", "/d", "/c", "mklink", "/J",
+                                str(out / "alias"), str(target)], check=True)
+            else:
+                (out / "alias.rs").symlink_to(out / "data.rs")
             with self.assertRaises(ValueError):
                 expand.generated(root, out)
             with self.assertRaises(ValueError):
@@ -94,7 +101,7 @@ class SnapshotTests(unittest.TestCase):
 
 class WorkspaceTests(unittest.TestCase):
     def test_member_preflight(self):
-        root = Path("/workspace")
+        root = Path("/workspace").resolve()
         meta = dict(workspace_members=["a", "b", "c"], packages=[
             dict(name=n, id=n, manifest_path=p + "/Cargo.toml",
                  targets=[dict(kind=["lib"], name=n)]) for n, p in

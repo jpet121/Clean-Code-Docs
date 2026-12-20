@@ -1,6 +1,8 @@
 """Regression checks for the optional offline report helper."""
 import importlib.util
 import io
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -80,7 +82,13 @@ class MeasurementTests(unittest.TestCase):
             path.write_text("fn main() {}")
             with redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
                 m.charts("Before", m.scan(root))
-            (root / "alias").symlink_to(path)
+            if sys.platform == "win32":
+                target = root / "target-dir"
+                target.mkdir()
+                subprocess.run(["cmd", "/d", "/c", "mklink", "/J",
+                                str(root / "alias"), str(target)], check=True)
+            else:
+                (root / "alias").symlink_to(path)
             with self.assertRaises(ValueError):
                 m.scan(root)
 

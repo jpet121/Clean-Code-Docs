@@ -1,5 +1,6 @@
 """Explicit, offline Cargo capture for trusted projects. See RUST.md."""
 import argparse
+import sys
 from copy import copy
 from collections import Counter
 import hashlib
@@ -10,7 +11,7 @@ import re
 import subprocess
 import tempfile
 
-from measure import verify_report, save_report, rust_result, rust_tree, scan
+from measure import checked_paths, redirected, verify_report, save_report, rust_result, rust_tree, scan
 
 COMMENTS = ("line_comment", "block_comment")
 ATTACHED = ("attribute_item", *COMMENTS)
@@ -346,12 +347,10 @@ def compile_view(root, tmp, args):
 
 
 def generated(tmp, out):
-    if not out.resolve().is_relative_to(tmp) or not out.is_dir():
+    if not out.is_dir() or redirected(out) or not out.resolve().is_relative_to(tmp):
         raise ValueError("Unexpected build output location")
     files = {}
-    for path in sorted(out.rglob("*")):
-        if path.is_symlink():
-            raise ValueError("Review symlinked generated files manually")
+    for path in sorted(checked_paths(out)):
         if path.is_file() and path.suffix == ".rs":
             files["generated/" + path.relative_to(out).as_posix()] = path.read_bytes()
     return files
@@ -973,4 +972,5 @@ def print_capture(snapshot, mapped, spec, start):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     capture(inputs())
