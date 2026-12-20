@@ -1,6 +1,35 @@
-# Clean code and docs
+# Clean Code and Docs
 
-Clean working Python, Rust or mixed projects while preserving behavior and tests. Compare code, prose and size before delivery.
+Apply clean code practices to Python and Rust projects by checking test results, documentation and project size before accepting edits.
+
+**Who it helps**
+
+Maintainers preparing a working project for delivery.
+
+## Why it matters
+
+Shorter code can still change behavior.
+
+The before and after report pairs size changes with test evidence.
+
+## Quick start
+
+Use a coding agent with file and command access and the project’s test tools.
+
+1. Give the agent [SKILL.md](SKILL.md) and your project path.
+2. Ask it to run the tests and show the comparison dashboard.
+
+**Expected result**
+
+You can review changes to code, prose and size alongside test results.
+
+## Limits
+
+Mixed projects require both toolchains. Size alone cannot establish quality.
+
+## Help
+
+Check the measurement scope below before interpreting the totals.
 
 ## Start
 Give your coding agent [SKILL.md](SKILL.md), file access and command access.
