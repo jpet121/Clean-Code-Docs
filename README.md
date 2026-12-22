@@ -14,31 +14,18 @@ The before and after report pairs size changes with test evidence.
 
 ## Quick start
 
-Use a coding agent with file and command access and the project’s test tools.
+Give your coding agent [SKILL.md](SKILL.md), access to the project and permission to run its tests. Replace the two example paths.
 
-1. Give the agent [SKILL.md](SKILL.md) and your project path.
-2. Ask it to run the tests and show the comparison dashboard.
-
-**Expected result**
-
-You can review changes to code, prose and size alongside test results.
-
-## Limits
-
-Mixed projects require both toolchains. Size alone cannot establish quality.
-
-## Help
-
-Check the measurement scope below before interpreting the totals.
-
-## Start
-Give your coding agent [SKILL.md](SKILL.md), file access and command access.
 ```text
 Read /path/to/clean-code-docs/SKILL.md and clean /path/to/my-project.
 Run the tests and show the before-and-after dashboard.
 ```
+
 Alternatively, install this folder with your agent’s skill installer and invoke `$clean-code-docs`.
 Supply compilers and test runners. Mixed builds require both suites and integration checks.
+
+Review the dashboard alongside test results. Size alone cannot establish quality. See [measurement scope](#measurement-scope) before interpreting totals.
+
 The skill works alone without a BUILD folder. Keep originals, backups, private jobs, environments and outputs outside public releases.
 
 ## Optional tools
