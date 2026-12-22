@@ -43,16 +43,3 @@ It rejects symlinks. Review aliases, external records and generated files separa
 It treats Markdown and reStructuredText as docs. Review embedded tests, file roles, Markdown boundaries and Python AST counts.
 Review flagged Rust syntax and macros. Keep the report private whenever its transcripts, paths or metadata contain sensitive material.
 Check the command exit status before opening a redirected report.
-
-## Historical examples
-
-See [trial totals and limitations](VALIDATION.md) for three synthetic projects tested with the original skill.
-Open individual charts for details. Verify each new project's contracts and behavior independently.
-
-![Before-and-after code length, complexity, and nesting by callable](assets/code-cleanup.svg)
-
-![Before-and-after longest sentence by document](assets/docs-cleanup.svg)
-
-![Source size separated into code, tests, docs, and other files](assets/source-size.svg)
-
-Use the [MIT license](LICENSE) for this distribution.
