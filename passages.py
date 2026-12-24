@@ -1,74 +1,78 @@
-"""Measure selected Markdown and reStructuredText paragraphs without changing files."""
-import hashlib
+"""Freeze prose around selected paragraphs and validate local Markdown links."""
+
 import re
+from urllib.parse import unquote, urlsplit
 
-from measure import prose
-
-
-def fingerprint(data):
-    return hashlib.sha256(data).hexdigest()
+from measure import digest
 
 
-def boundaries(spec, lines, previous):
-    span = spec.rpartition(":")[2]
-    if not re.fullmatch(r"[1-9][0-9]*-[1-9][0-9]*", span):
-        raise ValueError("Use path:first-last with one-based inclusive lines")
-    first, last = map(int, span.split("-"))
-    if previous:
-        last = len(lines) - previous["tail"]
-    if not 1 <= first <= last <= len(lines):
-        raise ValueError("Invalid or empty document span")
-    if first > 1 and lines[first-2].strip():
-        raise ValueError("Start at a paragraph boundary")
-    if last < len(lines) and lines[last].strip():
-        raise ValueError("End at a paragraph boundary")
-    return first-1, last
+def _anchors(path):
+    body = re.sub(r"(?ms)^(\x60{3}|~~~).*?^\1.*?$", "", path.read_text(encoding="utf8"))
+    heads = re.findall(r"^#+\s+(.+)$", body, re.MULTILINE)
+    return {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in heads}
 
 
-INLINE = r"``[^`\n]+``|`[^`\n]+`"
+def _local_file(root, source, url):
+    parsed = urlsplit(url)
+    if not url or url.endswith("#") or any((parsed.scheme, parsed.netloc, parsed.query)):
+        raise ValueError(url)
+    path = source.parent / unquote(parsed.path) if parsed.path else source
+    if not path.resolve().is_relative_to(root.resolve()) or not path.is_file():
+        raise ValueError(url)
+    return path, parsed.fragment
 
 
-def literals(text):
-    tokens = re.findall(INLINE, text)
-    plain = re.sub(INLINE, "", text)
-    if re.search(r"(?m)^(?:[ \t]|[#>*+|=-]|\.\. |\d+[.)] )|[`<>\[\]]|://|::", plain):
-        raise ValueError("Use plain paragraphs with optional inline literals. Review markup manually.")
-    return tokens
+def links(root, name, text):
+    literals = re.findall(r"`[^`\n]+`", text)
+    plain = re.sub(r"`[^`\n]+`", "", text)
+    if re.search(r"[<>`]|!\[", plain):
+        raise ValueError("Select plain paragraphs")
+    urls = re.findall(r"\]\(([^)]*)\)", plain)
+    for url in urls:
+        path, fragment = _local_file(root, root / name, url)
+        if fragment and fragment not in _anchors(path):
+            raise ValueError(url)
+    return {"links": urls, "literals": literals}
 
 
-def passage(root, files, spec, previous=None):
-    name = spec.rsplit(":", 1)[0]
-    if files.get(name, {}).get("kind") != "docs":
-        raise ValueError("Choose a measured documentation file")
-    data = (root/name).read_bytes()
-    if fingerprint(data) != files[name]["sha256"]:
-        raise ValueError("Document changed during scan")
-    lines = data.splitlines(keepends=True)
-    start, stop = boundaries(spec, lines, previous)
-    prefix = b"".join(lines[:start])
-    if len(re.findall(rb"(?m)^ {0,3}(?:```|~~~)", prefix)) % 2:
-        raise ValueError("Review fenced code manually")
-    text = b"".join(lines[start:stop]).decode()
-    units = prose(text)
-    if not units:
-        raise ValueError("Expected a nonempty passage")
-    frozen = dict(prefix=fingerprint(prefix),
-                  suffix=fingerprint(b"".join(lines[stop:])),
-                  tail=len(lines)-stop, literals=literals(text))
-    if previous and frozen != previous:
-        raise ValueError("Surrounding documentation or inline literals changed")
-    return dict(spec=spec, frozen=frozen, lines=stop-start, words=sum(units),
-                longest=max(units), over=sum(n>20 for n in units), text=text)
+def _paragraph(data, span, spec, old):
+    lines = data.splitlines(True)
+    a, b = map(int, span.split("-"))
+    if old:
+        b = len(lines) - old["tail"]
+    if not 1 <= a <= b <= len(lines) or b"\x60\x60\x60" in data or b"~~~" in data:
+        raise ValueError(spec)
+    before, paragraph, after = lines[: a - 1], lines[a - 1 : b], lines[b:]
+    neighbors = before[-1:] + after[:1]
+    if any(map(bytes.strip, neighbors)) or not all(map(bytes.strip, paragraph)):
+        raise ValueError("Select a whole paragraph")
+    return before, paragraph, after
 
 
-def summary(before, after):
-    if before:
-        total = lambda items: sum(row["words"] for row in items)
-        file_count = len({r["spec"].rsplit(":", 1)[0] for r in before})
-        suffix = "" if file_count == 1 else "s"
-        yield f"Selected passages · {file_count} file{suffix} · total words {total(before)} → {total(after)}"
-    for old, new in zip(before, after, strict=True):
-        changes = [f"{key} {old[key]} → {new[key]}" for key in ("lines","words","longest","over")]
-        yield f"Passage {new['spec']} · " + ", ".join(changes) + " (over 20 words)"
-        yield "Before\n" + old["text"].rstrip()
-        yield "After\n" + new["text"].rstrip()
+def passage(root, files, spec, old=None):
+    name, span = spec.rsplit(":", 1)
+    if name not in files or files[name]["kind"] != "docs":
+        raise ValueError(spec)
+    data = (root / name).read_bytes()
+    before, paragraph, after = _paragraph(data, span, spec, old)
+    text = b"".join(paragraph).decode()
+    bounds = dict(
+        head=digest(b"".join(before)),
+        tail=len(after),
+        suffix=digest(b"".join(after)),
+        **links(root, name, text),
+    )
+    if old and bounds != old:
+        raise ValueError("Unselected documentation changed")
+    return {
+        "spec": spec,
+        "text": text,
+        "lines": len(paragraph),
+        "words": len(text.split()),
+        "frozen": bounds,
+    }
+
+
+def summary(old, new):
+    count = len({r["spec"].split(":")[0] for r in new})
+    yield f"{count} file{'s' if count != 1 else ''} · {sum(r['words'] for r in new)} total words"

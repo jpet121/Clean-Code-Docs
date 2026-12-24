@@ -1,315 +1,222 @@
-"""Focused capture for reviewed Python modules and documentation and trusted unittest or pytest discovery."""
+"""Capture, constrain and verify edits in a trusted Python project."""
+
 import argparse
 import ast
-import io
-import tokenize
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 import batch
-from passages import fingerprint as digest
 import passages
-from measure import scan, save_report
+from measure import digest, save_report, scan
 
 
-RUN = """
-import json, sys, unittest
-class Results(unittest.TextTestResult):
-    def addSuccess(self, test):
-        super().addSuccess(test)
-        passed.append(test.id())
-output = sys.argv[2]
-passed = []
-suite = unittest.defaultTestLoader.discover(sys.argv[1])
-result = unittest.TextTestRunner(verbosity=2, resultclass=Results).run(suite)
-if not result.wasSuccessful() or result.skipped or result.expectedFailures or not passed or len(passed) != result.testsRun:
-    sys.exit(1)
-with open(output, 'x') as out:
-    json.dump(passed, out)
-"""
+def _declaration(tree, qualified):
+    for name in qualified.split("."):
+        siblings = tree.body
+        matches = [n for n in siblings if getattr(n, "name", None) == name]
+        if len(matches) != 1:
+            raise ValueError(qualified)
+        tree = matches[0]
+    if not isinstance(tree, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        # Invalid selection in the source, not a caller type error.
+        raise ValueError(qualified)  # noqa: TRY004
+    return tree, siblings
 
 
-DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
+def locate(tree, qualified):
+    return _declaration(tree, qualified)[0]
 
 
-def select(nodes, name, types):
-    matches = [i for i, n in enumerate(nodes) if isinstance(n, types) and n.name == name]
-    if len(matches) != 1:
-        raise ValueError(f"Expected a unique declaration for {name}")
-    return matches[0]
+def _protected_source(data, fn, siblings):
+    names = [n.name for n in siblings if hasattr(n, "name")]
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate declaration")
+    start, end = batch.offsets(data, fn)
+    body = fn.body[int(ast.get_docstring(fn) is not None) :]
+    if not body:
+        raise ValueError("Missing body")
+    head = data[start : batch.offsets(data, body[0])[0]]
+    first = fn.decorator_list[0].lineno if fn.decorator_list else fn.lineno
+    prefix = b"".join(data.splitlines(True)[: first - 1])
+    return {
+        "before": digest(prefix),
+        "after": digest(data[end:]),
+        "signature": digest(data[len(prefix) : start] + head),
+        "names": names,
+    }
 
 
-def locate(data, fn, parse=ast.parse):
-    encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
-    if encoding != "utf-8" or b"\r" in data.replace(b"\r\n", b""):
-        raise ValueError("Focus requires plain UTF-8 with LF or CRLF")
-    nodes = parse(data).body
-    *parents, name = fn.split(".")
-    for parent in parents:
-        nodes = nodes[select(nodes, parent, ast.ClassDef)].body
-    return nodes, select(nodes, name, DEFS)
+def scope(data, name, old=None):
+    fn, siblings = _declaration(ast.parse(data), name)
+    frozen = _protected_source(data, fn, siblings)
+    if old and frozen != old:
+        additions = set(frozen["names"]) - set(old["names"])
+        extra = [n for n in siblings if getattr(n, "name", None) in additions]
+        if not extra:
+            raise ValueError("Outside selected body")
+        scope(_without_helpers(data, fn, siblings, extra), name, old)
+    return frozen, fn
 
 
-def check_helpers(nodes, begin, index, end):
-    helpers = nodes[begin:index] + nodes[index + 1:end]
-    if not begin <= index < end:
-        raise ValueError("Missing surrounding definitions")
-    for n in helpers:
-        if not isinstance(n, DEFS) or not n.name.startswith("_") or n.decorator_list:
-            raise ValueError("Only contiguous private helper functions allowed")
-    check_names(nodes[:begin] + [nodes[index]] + nodes[end:], helpers)
+def _without_helpers(data, fn, siblings, extra):
+    positions = [siblings.index(n) for n in extra + [fn]]
+    if max(positions) - min(positions) != len(extra):
+        raise ValueError("Helpers must be adjacent")
+    lines = data.splitlines(True)
+    for n in reversed(extra):
+        if not isinstance(n, ast.FunctionDef) or not n.name.startswith("_") or n.decorator_list:
+            raise ValueError("Only private helpers allowed")
+        del lines[n.lineno - 1 : n.end_lineno]
+    return b"".join(lines)
 
 
-def check_names(others, helpers):
-    names = [node.name for node in helpers]
-    existing = {node.name for node in others if hasattr(node, "name")}
-    if len(set(names)) != len(names) or existing.intersection(names):
-        raise ValueError("Helper name conflicts with a definition")
+def plan(first, others, docs):
+    selected = ([first] if first else []) + others + docs
+    if len({x.split(":")[0] for x in selected}) != len(selected):
+        raise ValueError("Use --batch for repeated paths")
+    return selected
 
 
-def scope(data, fn, previous=None):
-    nodes, index = locate(data, fn)
-    item = nodes[index]
-    end = len(nodes) - previous["remaining"] if previous else index + 1
-    begin = previous["begin"] if previous else index
-    check_helpers(nodes, begin, index, end)
-    offset = batch.offsets(data)
-    first, last = item.body[0], nodes[end-1]
-    start = offset(first.lineno, first.col_offset)
-    stop = offset(last.end_lineno, last.end_col_offset)
-    def declaration(node):
-        return min([node.lineno] + [d.lineno for d in node.decorator_list])
-    line = declaration(nodes[begin])
-    frozen = dict(begin=begin, prefix=digest(data[:offset(line, 0)]),
-                  header=digest(data[offset(declaration(item), 0):start]), suffix=digest(data[stop:]),
-                  doc=ast.get_docstring(item, clean=False), remaining=len(nodes)-end)
-    if previous and frozen != previous:
-        raise ValueError("Signature, docstring or surrounding source changed")
-    return frozen, line, last.end_lineno
+def validate_changes(new, old, expected):
+    a, b = old["files"], new["files"]
+    if a.keys() != b.keys() or {k for k in a if a[k]["sha256"] != b[k]["sha256"]} != expected:
+        raise ValueError("Changed files do not match the requested scope")
 
 
-def inventory(root, spec, old, snap):
-    name, fn = spec.rsplit(":", 1)
-    if name not in snap["files"] or not name.endswith(".py") or snap["files"][name]["kind"] != "code":
-        raise ValueError("Choose a measured production module")
-    data = (root/name).read_bytes()
-    if digest(data) != snap["files"][name]["sha256"]:
-        raise ValueError("Changed during scan")
-    frozen, first, last = scope(data, fn, old and old["frozen"])
-    return name, frozen, first, last
+def comparison(a, b):
+    for key in ("pytest_config", "outcomes", "deselected"):
+        if a.get(key) != b.get(key):
+            raise ValueError("Test selection changed")
+    if a["cases"] != b["cases"]:
+        if "pytest_config" not in a or sorted(a["cases"]) != sorted(b["cases"]):
+            raise ValueError("Case identities or outcomes changed")
+        return "Order changed"
+    return "Matching test records"
 
 
-def target(root, spec, previous, snap):
-    name, frozen, first, last = inventory(root, spec, previous, snap)
-    rows, peak = batch.measurements(snap["files"][name]["calls"], first, last)
-    return dict(frozen=frozen, spec=spec, rows=rows, peak=peak)
-
-
-def plan(old, specs, docs, grouped=False):
+def selections(root, snap, old, cfg):
+    targets, docs = cfg["targets"], cfg["docs"]
     if old:
-        specs = [row["spec"] for row in old["targets"]]
-        docs = [row["spec"] for row in old["passages"]]
-    names = [s.rsplit(":", 1)[0] for s in specs + docs]
-    unique = set(names)
-    if not grouped and len(unique) != len(names):
-        raise ValueError("Choose one target per file")
-    return specs, docs, unique
+        validate_changes(snap, old, {x.split(":")[0] for x in targets + docs})
+    if cfg["batch"]:
+        return batch.capture(root, snap, old, targets, docs, locate)
+    plan(None, targets, docs)
+    snap.update(targets=[], passages=[])
+    for i, spec in enumerate(targets):
+        path, fn = spec.rsplit(":", 1)
+        if snap["files"].get(path, {}).get("kind") != "code":
+            raise ValueError(spec)
+        data = (root / path).read_bytes()
+        frozen, node = scope(data, fn, old["targets"][i]["frozen"] if old else None)
+        snap["targets"].append({"spec": spec, "frozen": frozen, "line": node.lineno})
+    for i, spec in enumerate(docs):
+        snap["passages"].append(
+            passages.passage(root, snap["files"], spec, old["passages"][i]["frozen"] if old else None)
+        )
 
 
-def validate_changes(snap, old, names):
-    changed = {k for k in set(old["files"]) | set(snap["files"])
-               if old["files"].get(k) != snap["files"].get(k)}
-    if changed != names or snap["excluded"] != old["excluded"]:
-        raise ValueError(f"Review edit scope. Missing {sorted(names-changed)}, unexpected {sorted(changed-names)}. "
-                         "Check exclusions as well.")
-
-
-def capture(root, spec, tests, log, old, pytest_args=None, also=(), docs=(), grouped=False):
-    grouped = "batch" in old if old else grouped
-    specs, docs, names = plan(old, [spec, *also], list(docs), grouped)
-    snap = scan(root)
-    if old:
-        validate_changes(snap, old, names)
-    if grouped:
-        batch.capture(root, snap, old, specs, docs, locate)
-    else:
-        prior = old if old else {}
-        targets = prior.get("targets", [None] * len(specs))
-        snap["targets"] = [target(root, s, previous, snap) for s, previous in zip(specs, targets, strict=True)]
-        snap["passages"] = [passages.passage(root, snap["files"], s, old and old["passages"][i]["frozen"])
-                            for i,s in enumerate(docs)]
-    primary = snap["targets"][0].copy()
-    snap.update(frozen=primary.pop("frozen"), focus=primary)
-    run_tests(root, tests, log, snap, pytest_args)
-    return snap
-
-
-def runner(tests, cases, options):
-    if options is None:
-        return [RUN, tests, str(cases)]
-    script = Path(__file__).with_name("collect_pytest.py").read_text(encoding="utf-8")
-    return [script, str(cases), "-p", "no:cacheprovider", "-q",
-            "--strict-markers", "--strict-config", *options, tests]
-
-
-def run_tests(root, tests, log, snap, options):
-    with tempfile.TemporaryDirectory() as tmp:
-        cases = Path(tmp).resolve()/"cases.json"
-        with log.open("xb") as stream:
-            subprocess.run([sys.executable, "-B", "-c", *runner(tests, cases, options)], cwd=root,
-                           stdout=stream, stderr=subprocess.STDOUT, check=True)
-        result = json.loads(cases.read_bytes())
-        snap.update({"cases": result} if options is None else result)
-        snap["log_hash"] = digest(log.read_bytes())
-    if scan(root, hashes_only=True) != {k:v["sha256"] for k,v in snap["files"].items()}:
-        raise ValueError("Tests changed measured files")
-
-
-def options():
-    parser = argparse.ArgumentParser(description=__doc__)
-    add = parser.add_argument
-    add("project", type=Path)
-    add("--trusted", action="store_true", required=True)
-    add("--batch", action="store_true")
-    add("--focus")
-    add("--also", action="append", default=[], help="Another module.py:function")
-    add("--doc", action="append", default=[], help="Prose range path:first-last")
-    add("--pytest", action="store_true")
-    add("--show-focus", action="store_true", help="Print trusted baseline source")
-    add("--config", help="Project-relative pytest configuration")
-    add("--markers", help="Explicit pytest marker expression")
-    add("--tests", default=".")
-    add("--after", metavar="MANUAL_NOTE")
-    args = parser.parse_args()
-    root = args.project.resolve(strict=True)
-    if Path.cwd().is_relative_to(root):
-        parser.error("Run in a separate evidence directory")
-    return parser, args, root
-
-
-def pytest_options(parser, args, root):
-    if not args.pytest:
-        if any((args.config, args.markers)):
-            parser.error("Config and markers require --pytest")
-        return None
-    if args.after is not None:
-        parser.error("The after run inherits test settings")
-    options = []
-    if args.config:
-        path = (root/args.config).resolve(strict=True)
-        if not path.is_file() or not path.is_relative_to(root):
-            parser.error("Select an in-project configuration file")
-        options.extend(["-c", str(path)])
-    if args.markers:
-        options.extend(["-m", args.markers])
-    return options
-
-
-def prepare(parser, args, root, runtime):
-    args.runner = pytest_options(parser, args, root)
-    old = None
-    stage = "before"
-    if args.after is not None:
-        if not args.after.strip() or any((args.batch, args.focus, args.also, args.doc, args.show_focus, args.tests != ".")):
-            parser.error("Provide only manual findings. Scope comes from before.json.")
+def _selection(cli, args, root):
+    runtime = [sys.executable, sys.version]
+    if args.after:
+        flags = ("also", "doc", "focus", "config", "tests", "markers", "pytest", "batch")
+        if any(getattr(args, k) for k in flags):
+            cli.error("Selection inherited from baseline")
         old = json.loads(Path("before.json").read_bytes())
-        if "targets" not in old or old["runtime"] != runtime:
-            parser.error("Use the same tool version, runtime and project")
+        cfg = old["selection"]
+        if (
+            cfg["root"] != str(root)
+            or cfg["runtime"] != runtime
+            or digest(Path("before.log").read_bytes()) != old["log_hash"]
+        ):
+            cli.error("Baseline changed")
+        return old, cfg
+    if not args.focus:
+        cli.error("Choose --focus")
+    cfg = {k: getattr(args, k) for k in ("batch", "pytest", "config", "markers")}
+    cfg.update(
+        root=str(root),
+        runtime=runtime,
+        targets=[args.focus, *args.also],
+        docs=args.doc,
+        tests=args.tests or ".",
+    )
+    return None, cfg
+
+
+def _capture_tests(root, cfg, snap, log):
+    runner = Path(__file__).with_name("collect_tests.py").resolve()
+    with tempfile.TemporaryDirectory() as tmp, log.open("xb") as output:
+        record = Path(tmp) / "results"
+        cmd = [sys.executable, "-B", runner, record, json.dumps(cfg)]
+        subprocess.run(cmd, cwd=root, stdout=output, stderr=subprocess.STDOUT, check=True)
+        snap.update(json.loads(record.read_bytes()))
+    snap["log_hash"] = digest(log.read_bytes())
+    if scan(root, hashes_only=True) != {k: v["sha256"] for k, v in snap["files"].items()}:
+        raise ValueError("Sources changed during tests")
+
+
+def _finish(cli, args, root, snap, old, dest, log):
+    cfg = snap["selection"]
+    if args.show_focus:
+        for target in snap["targets"]:
+            path, fn = target["spec"].rsplit(":", 1)
+            data = (root / path).read_bytes()
+            print(ast.get_source_segment(data.decode(), locate(ast.parse(data), fn)))
+    if old:
         if digest(Path("before.log").read_bytes()) != old["log_hash"]:
-            parser.error("Baseline log changed")
-        args.runner = old.get("pytest_args")
-        args.focus, args.tests = old["focus"]["spec"], old["tests"]
-        stage = "after"
-    return old, stage, paths(parser, args, root, stage)
+            cli.error("Changed baseline log")
+        snap["summary"] = comparison(old, snap) + " · " + ", ".join(cfg["targets"])
+        if snap["passages"]:
+            snap["summary"] += " · " + next(passages.summary(old["passages"], snap["passages"]))
+    with dest.open("x") as f:
+        json.dump(snap, f, indent=2)
+    if old:
+        print(save_report(Path("report.html"), old, snap, args.after, [Path("before.log"), log]))
 
 
-def paths(parser, args, root, stage):
-    tests = (root/args.tests).resolve(strict=True)
-    if not args.focus or not tests.is_dir() or not tests.is_relative_to(root):
-        parser.error("Choose a function and in-project test directory")
-    dest = Path(stage+".json")
-    if dest.exists() or (stage == "after" and Path("report.html").exists()):
-        parser.error("Choose fresh evidence paths")
-    return dest
-
-
-def same_multiset(old, snap, key):
-    return (key in ("cases", "deselected") and "outcomes" in old and key in snap
-            and sorted(old[key]) == sorted(snap[key]))
-
-
-def check_records(old, snap):
-    reordered = []
-    for key in ("cases", "pytest_config", "deselected", "outcomes"):
-        if old.get(key) == snap.get(key):
-            continue
-        if not same_multiset(old, snap, key):
-            raise ValueError(f"Test evidence changed in {key}")
-        changed = [a for a, b in zip(old[key], snap[key]) if a != b]
-        examples = [str(row[0] if key == "cases" else row)[:120] for row in changed[:2]]
-        reordered.append(f"{len(changed)} {key} positions, e.g. {examples!r}")
-    return reordered
-
-
-def comparison(old, snap):
-    reordered = check_records(old, snap)
-    if "outcomes" not in snap:
-        return f"{len(snap['cases'])} passing unittest IDs matched."
-    order = f"Order changed for {'; '.join(reordered)}. Review ordering." if reordered else "Order matched."
-    return (f"pytest {snap['pytest_config']['version']} · {len(snap['cases'])} IDs and outcomes matched. "
-            f"{snap['outcomes']} · {len(snap['deselected'])} deselected. {order} "
-            "Review skips, expected failures, warnings and coverage separately.")
-
-
-def show_source(root, spec, snap):
-    name, fn = spec.rsplit(":", 1)
-    data = (root/name).read_bytes()
-    if digest(data) != snap["files"][name]["sha256"]:
-        raise ValueError("Source changed before display")
-    _, first, last = scope(data, fn)
-    print(f"{spec} · lines {first}–{last}")
-    print("\n".join(data.decode().split("\n")[first-1:last]))
-
-
-def describe(old, snap):
-    yield comparison(old, snap)
-    yield "Signatures, docstrings, surrounding text and other measured files matched."
-    yield "Check meaning, coverage and rule exceptions separately."
-    for a, b in zip(old["targets"], snap["targets"], strict=True):
-        name = b["spec"].rsplit(":", 1)[0]
-        delta = snap["files"][name]["size"] - old["files"][name]["size"]
-        yield f"{b['spec']} · peak lines/depth/complexity {a['peak']} → {b['peak']} · file {delta:+} bytes"
-        yield f"Named callable {a['rows'][0][2:]} → {b['rows'][0][2:]}"
-    yield from passages.summary(old["passages"], snap["passages"])
+def _arguments():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("project", type=Path)
+    cli.add_argument("--trusted", required=True, action="store_true")
+    for flag in ("pytest", "batch", "show-focus"):
+        cli.add_argument("--" + flag, action="store_true")
+    for flag in ("config", "markers", "focus", "tests", "after"):
+        cli.add_argument("--" + flag)
+    for flag in ("also", "doc"):
+        cli.add_argument("--" + flag, action="append", default=[])
+    args = cli.parse_args()
+    return cli, args
 
 
 def main():
-    parser, args, root = options()
-    runtime = [str(root), sys.executable, sys.version]
-    old, stage, dest = prepare(parser, args, root, runtime)
-    snap = capture(root, args.focus, args.tests, Path(stage+".log"), old, args.runner, args.also, args.doc, args.batch)
-    snap.update(tests=args.tests, runtime=runtime, pytest_args=args.runner)
-    if old:
-        if digest(Path("before.log").read_bytes()) != old["log_hash"]:
-            parser.error("Baseline log changed during tests")
-        snap["summary"] = "\n".join(describe(old, snap))
-        print(snap["summary"])
-    with dest.open("x") as stream:
-        json.dump(snap, stream, indent=2)
-    if old:
-        save_report(Path("report.html"), old, snap, args.after, [Path("before.log"), Path("after.log")])
-    else:
-        if args.show_focus:
-            for row in snap["targets"]:
-                show_source(root, row["spec"], snap)
-            for row in snap["passages"]:
-                print(row["spec"], row["text"])
-        print(snap.get("outcomes", {"passed": len(snap["cases"])}), snap["focus"])
+    cli, args = _arguments()
+    from compare import checked
+
+    checked(args.project)
+    root = args.project.resolve()
+    if Path.cwd().is_relative_to(root):
+        cli.error("Use a separate evidence directory")
+    stage = "after" if args.after else "before"
+    dest = Path(stage + ".json")
+    if dest.exists() or Path("report.html").exists():
+        cli.error("Use fresh outputs")
+    old, cfg = _selection(cli, args, root)
+    for value in (cfg["tests"], cfg["config"]):
+        if value and not (root / value).resolve().is_relative_to(root):
+            cli.error("Keep selection inside the project")
+    snap = scan(root)
+    if any(name.endswith(".rs") and "calls" not in row for name, row in snap["files"].items()):
+        cli.error("Resolve missing Rust metrics before capture")
+    snap.update(selection=cfg, focus=cfg["targets"][0])
+    selections(root, snap, old, cfg)
+    log = Path(stage + ".log")
+    _capture_tests(root, cfg, snap, log)
+    _finish(cli, args, root, snap, old, dest, log)
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf8")
     main()

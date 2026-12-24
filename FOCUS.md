@@ -1,49 +1,78 @@
-# Focused Rust checks
+# Focused checks
 
-## Capture
-Supply identical ordered library profiles and fresh save directories. Pair baseline filenames such as before.json and before.log.
-Select `--focus path/to/file.rs:function` before editing. Keep printed source private.
-For authorized builds without symbol requirements, add `--no-debuginfo` twice, once per capture.
-This disables Cargo dev and test debug symbols, preserving ordinary development assertions.
-Keep normal builds for debugging, custom settings or symbol-sensitive behavior.
+Back up the source first. Use a fresh evidence folder outside the project.
+Run these commands there using absolute tool paths. Windows users can use `python.exe`.
+Only use trusted projects. Test discovery, Cargo build scripts and procedural macros can execute arbitrary code.
 
-## Edit
-On trusted sources, `--show-focus` prints the function and byte boundaries. Back up before authorized edits.
-Pipe a braced body and optional helpers to `python3 -B replace.py before.json PROJECT/path.rs`.
-The tool checks the original hash, syntax and declaration before replacing the file.
-It rejects drafts exceeding 40 lines, depth 3 or complexity 8. Review exceptions manually.
+## Python
 
-To reuse lines, select `--number-focus` instead. Pipe replacements to `replace.py before.json PROJECT/path.rs --copy-lines`.
-Place `@copy 2-5` alone at column one to insert lines 2 through 5 with original indentation.
-Count from the declaration. Use literal mode for source containing directives.
-Check bindings, comments, string whitespace and cfg gates. All replacement checks still apply.
+Choose a production function or method and run the baseline.
 
-## Compare expansions
-Chain editing and capture with `&&`. Run all after checks. Add `--require-edit` to reject unchanged source before Cargo.
-Supply the trusted raw baseline with `--against before.json --check-views before-view`.
-For out-of-line modules, add `--view-module math::sinf` after editing. Specify the exact crate-root path without the function name.
-One path covers every profile. For conditional paths, supply one per ordered profile, like `--view-module math::sinf,math::soft_sine`.
-Changed expansions must expose the function and contiguous helpers there. Unchanged views receive byte checks only.
-Surrounding token checks ignore ordinary comments, whitespace and scoped functions with simple inline markers.
-Review other layouts manually without `--check-views`. Unsupported changes stop comparison.
+```
+python python_focus.py PROJECT --trusted --focus store.py:Store.get
+```
 
-Preserve existing documentation. Rust doc comments like `///` change expansions. Prefer ordinary `//` for private implementation notes.
-Review new documentation manually before Cargo. Inspect macros, whitespace sensitivity, errors and semantics separately.
-Preserve failure logs and retry with fresh paths.
+Use `--tests DIR` for a project-relative discovery directory. Unittest requires every case to pass.
+For serial pytest, install pytest in the active environment. Add `--pytest --config pytest.ini` and optionally `--markers "not slow"`.
+Review skips, expected failures, deselections and collection order. Unexpected passes and changed outcomes block delivery.
 
-## Verify inputs
-Add `--source-map` to both profile captures. Compare rustc inputs in each ordered sources.json against reported differences.
-Check expanded tokens for active items. File membership alone cannot establish activity. Check resolved features against requests.
-The guard rejects unmeasured sources, unauthorized external Rust paths, input drift and edits in inactive profiles.
-Use measured baseline paths with one flag per profile. For example, specify `--expect-input member/src/thread.rs=on,off`.
-Later captures inherit expectations.
+Add `--also file.py:function` for more declarations. Use `--doc README.md:3-4` for complete paragraphs.
+Select one span per file or add `--batch` for several disjoint edits.
+In batch mode keep paragraph line counts and imported call counts fixed.
+Preserve signatures, docstrings, inline literals and local link destinations. Change each selection.
+Outside batch mode, add only adjacent private helpers. Inspect name collisions, decorators and changed dispatch.
 
-Add `--external-rust ../shared/file.rs` per reviewed file on both captures. Use distinct basenames outside Cargo targets.
-External inputs remain untouched. Check hashed entries using `--expect-input @external/file.rs=on,off`.
-Use selected package Cargo output names for generated inputs, such as `--expect-input @generated/host.rs=on,on`.
-Counts cover compiler inputs only. Check emitted artifacts separately.
+Use `--show-focus` to inspect selected Python code privately.
+For a returning branch, preview `python extract_branch.py PROJECT _helper` before editing. Use `--write` only for approved changes.
+Check exceptions, stack sensitivity and subclass behavior yourself.
 
-## Report
-Add `--report report.html --note "Manual findings and exceptions"` after editing. Choose a fresh external path.
-Reuse the automatic summary. Review HTML, warning headings, counts and changed log locations.
-Check reported declaration sites for simple out-of-line cfg(test) modules. Review shared uses and custom paths manually.
+After editing, reuse the same interpreter, evidence folder and project. The command inherits the earlier selection.
+
+```
+python python_focus.py PROJECT --trusted --after "Review findings"
+```
+
+Read both logs, before.json, after.json and report.html. Inspect full test lists in the JSON files.
+
+## Rust
+
+Install the [parser wheels](requirements-rust.txt) and prepare a locked, offline Cargo workspace.
+Expansion requires nightly Rust. On stable Rust, explicitly authorize process-local compiler expansion with `--stable-crate CRATE_NAME`.
+Use underscores in the Rust identifier. For explicit packages, use `--stable-members` instead.
+Choose a library by default or pass `--bin NAME` or `--test NAME`.
+
+```
+python expand.py PROJECT before.json --trusted --scan --focus src/lib.rs:count --save old --test-scopes lib --log before.log
+```
+
+Review the selected source with `--show-focus` or `--number-focus`.
+Pipe a braced replacement body and optional adjacent private helpers into `python replace.py before.json PROJECT/src/lib.rs`.
+For exact line reuse add `--copy-lines`. Place `@copy 2-4` alone at column one to insert those declaration-relative lines.
+Review visibility, comments, macro expansion, attributes and helper names before applying any edit.
+
+```
+python expand.py PROJECT after.json --trusted --scan --against before.json --save new --check-views old --test-scopes lib --log after.log
+```
+
+Add `--require-edit` to reject unchanged focused source. Add `--report report.html --note "Review findings"` to save a comparison.
+
+Repeat target, authorization and feature flags on both runs. Use `--view-module outer::inner` for a nested compiler scope.
+Use one comma-separated module path per profile if paths differ. Inspect uncovered changes manually.
+
+### Profiles and inputs
+
+Repeat `-p PACKAGE` to choose members. Use `--features LIST` or `--no-default-features` for a single configuration.
+Alternatively, repeat `--profile PACKAGE=FEATURES`. Include `default` explicitly to enable default features.
+Use `--profile counts=extra --profile counts=` to measure two configurations.
+Match each with a test scope, such as `--test-scopes lib,tests`. Run any additional integration checks separately.
+Use `--source-map` on both runs. On the baseline add `--expect-input src/extra.rs=on,off` for conditional source files.
+Approve external files individually with `--external-rust PATH`. Inspect generated files and resolved features in every profile.
+Reuse only trusted external Cargo targets dedicated to this checkout. Set absolute CARGO_TARGET_DIR and opt in with `--reuse-target`.
+Use `--no-debuginfo` only when debug symbols are unnecessary. Use clean builds when dependency tracking is uncertain.
+
+## Separate snapshots
+
+Run `python measure.py --pair ORIGINAL EDITED` in a new external directory.
+For separate scans run `python measure.py PROJECT > before.json` and repeat after editing with a fresh filename.
+Check exit codes, missing Rust counts and filename-based test roles. Keep notes and logs as UTF-8.
+Build the dashboard with `python measure.py before.json after.json notes.txt before.log after.log > report.html`.

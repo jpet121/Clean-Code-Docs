@@ -1,7 +1,7 @@
 """Offline guardrails and compiler-output fixtures. No toolchain execution."""
 import sys
-import subprocess
 import unittest
+from link_fixture import linked_entry
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,15 +33,11 @@ class CaptureTests(unittest.TestCase):
             (out / "data.rs").write_bytes(b"")
             (out / "skip.bin").write_bytes(b"")
             self.assertEqual(expand.generated(root, out), {"generated/data.rs": b""})
-            if sys.platform == "win32":
-                target = root / "target-dir"
-                target.mkdir()
-                subprocess.run(["cmd", "/d", "/c", "mklink", "/J",
-                                str(out / "alias"), str(target)], check=True)
-            else:
-                (out / "alias.rs").symlink_to(out / "data.rs")
-            with self.assertRaises(ValueError):
-                expand.generated(root, out)
+            with linked_entry(out / "data.rs", "alias.rs") as alias:
+                with self.assertRaisesRegex(ValueError, "linked path") as caught:
+                    expand.generated(root, out)
+                self.assertIn(str(alias), str(caught.exception))
+            self.assertEqual(expand.generated(root, out), {"generated/data.rs": b""})
             with self.assertRaises(ValueError):
                 expand.generated(out, root)
 
@@ -101,7 +97,7 @@ class SnapshotTests(unittest.TestCase):
 
 class WorkspaceTests(unittest.TestCase):
     def test_member_preflight(self):
-        root = Path("/workspace").resolve()
+        root = Path("/workspace")
         meta = dict(workspace_members=["a", "b", "c"], packages=[
             dict(name=n, id=n, manifest_path=p + "/Cargo.toml",
                  targets=[dict(kind=["lib"], name=n)]) for n, p in
