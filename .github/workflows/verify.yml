@@ -21,11 +21,11 @@ jobs:
             python3 -B "$tool.py" --help > /dev/null
           done
       - name: Test verifier and optional measurement helper
-        run: python3 -B -m unittest discover -s .github
+        run: python3 -B -m unittest discover -v -s .github
       - name: Install Rust syntax parsers
         run: |
-          python3 -m pip install --only-binary=:all: -r requirements-rust.txt
+          python3 -m pip install --only-binary=:all: -r requirements-rust.txt pytest
       - name: Exercise Rust measurement with parsers installed
         run: |
           python3 -c "import tree_sitter, tree_sitter_rust"
-          python3 -B -m unittest discover -s .github
+          python3 -B -m unittest discover -v -s .github

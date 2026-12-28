@@ -3,13 +3,13 @@
 import argparse
 import hashlib
 import json
-import re
 import stat
 import subprocess
 import sys
 from pathlib import Path
 
 import review
+from outcomes import parse
 from dashboard import page
 from metrics import describe, pairs
 
@@ -105,38 +105,24 @@ def scan(root, memo=None, *, rust=None):
     return {"files": files, "excluded": skipped, "duplicates": memo[signature]}
 
 
-def test_ids(raw):
-    lines = raw.decode(errors="replace").splitlines()
-    records = []
-    for line in lines:
-        if re.match(r"^test.*? \.\.\. ", line) or re.search(
-            r"::[^ ]+ (PASSED|FAILED|SKIPPED|XFAIL|XPASS|ERROR)", line
-        ):
-            records.append(line.split(" [", 1)[0].strip())
-    return sorted(records)
+def evidence(command, raw):
+    probe = command[0] == "{output}"
+    summary = parse(b"" if probe else raw)
+    return {"summary": summary, "exact": not summary["cases"], "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def execute(root, commands, folder, phase, snapshot):
     results = []
     for number, command in enumerate(commands, 1):
-        argv = [
-            word.replace("{root}", str(root)).replace("{python}", sys.executable) for word in command
-        ]
+        args = command[1:] if command[0] == "{output}" else command
+        argv = [word.replace("{root}", str(root)).replace("{python}", sys.executable) for word in args]
         log = folder / f"{phase}-{number}.log"
         with log.open("xb") as output:
             result = subprocess.run(
                 argv, check=False, cwd=root, stdout=output, stderr=subprocess.STDOUT
             )
-        raw = log.read_bytes()
-        results.append(
-            {
-                "command": command,
-                "status": result.returncode,
-                "log": log.name,
-                "tests": test_ids(raw),
-                "sha256": hashlib.sha256(raw).hexdigest(),
-            }
-        )
+        results.append(dict(command=command, status=result.returncode, log=log.name,
+                            **evidence(command, log.read_bytes())))
         if result.returncode:
             break
     if commands:
@@ -169,7 +155,7 @@ def _check_logs(report, output):
             path = output / name
             checked(path)
             raw = path.read_bytes()
-            if hashlib.sha256(raw).hexdigest() != check["sha256"] or test_ids(raw) != check["tests"]:
+            if any(check[k] != v for k, v in evidence(check["command"], raw).items()):
                 raise ValueError("Test log changed")
 
 
@@ -189,14 +175,15 @@ def _write_report(report, output):
 
 
 def _results(snapshot):
-    return [(row["command"], row["tests"]) for row in snapshot["checks"]]
+    return [(row["command"], row["summary"]["cases"], row["sha256"] if row["exact"] else None)
+            for row in snapshot["checks"]]
 
 
 def _outcome(report):
     before, after = report["before"], report["after"]
     report["protected"] = list(protected(before["files"], after["files"]))
     report["test_change"] = _results(before) != _results(after)
-    failed = any(row["status"] for row in before["checks"] + after["checks"])
+    failed = any(row["status"] or row["summary"]["issues"] for row in before["checks"] + after["checks"])
     if report["protected"] or failed or report["test_change"]:
         return "Blocked"
     return "Review pending" if before["checks"] else "Measurements only"
@@ -246,6 +233,8 @@ def _commands(path):
     for command in commands:
         if not isinstance(command, list) or not command or not all(isinstance(w, str) for w in command):
             raise ValueError("Use nonempty argument lists of strings.")
+        if command == ["{output}"]:
+            raise ValueError("Supply an output command")
     return commands
 
 

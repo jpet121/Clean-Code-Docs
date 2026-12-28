@@ -34,7 +34,20 @@ python compare.py original edited evidence-with-tests --trusted checks.json
 
 Use `{python}` for this interpreter and `{root}` for each copy.
 For Rust use `["cargo","test","--locked","--offline"]`. Add integration commands for mixed projects.
-The tool compares recognized verbose unittest, pytest and Cargo test lines. Review unmatched output and skip reasons manually.
+Use verbose unittest, pytest `-vv` or Cargo. Check unmatched lines against discovery.
+Report full skip reasons. Resolve test count mismatches before review.
+Missing reasons and changed results block acceptance.
+Each named skip requires an individual exception explaining lost coverage and approval. Never waive a required check.
+
+### Compare behavior
+
+Append a command like `["{output}","{python}","-B","probe.py"]` to the trusted list.
+Use a trusted probe to print deterministic outputs or file hashes for identical inputs.
+Include literal backslashes, empty strings, Unicode, malformed input and error handling. Assert expected failures inside the probe.
+Compare combined stdout and stderr byte for byte. Exclude clocks and machine paths.
+Commands without recognized test cases also compare exact logs. Verbose suites compare cases, ignoring elapsed time.
+Check a known good control and a deliberately broken copy. A changed output must block acceptance.
+Review differences and repeat in fresh folders. Matching logs cannot establish untested behavior.
 
 ## Review every finding
 

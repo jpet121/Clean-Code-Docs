@@ -101,3 +101,42 @@ class Acceptance(unittest.TestCase):
         self.compare()
         self.assertEqual(json.loads(self.records.read_bytes())["reviews"], [])
         self.check(0)
+
+    def test_matching_output(self):
+        self.commands.write_text(json.dumps([["{output}", "{python}", "-c", "print('same')"]]))
+        self.compare()
+        self.complete()
+        self.check(0)
+
+    def test_output_regression(self):
+        for name, expr in (("before", 's.replace("X", value)'), ("after", 're.sub("X", value, s)')):
+            (self.work / name / "app.py").write_text(
+                'import re\ns="Save to X"\nfor value in ["Desktop", r"C:\\new", "", chr(233)]:\n'
+                f'    print(ascii({expr}))\n')
+        self.commands.write_text(json.dumps([["{python}", "-c", "print('test_same ... ok')"],
+                                             ["{output}", "{python}", "-B", "app.py"]]))
+        self.compare(1)
+        self.assertTrue(json.loads(self.report.read_bytes())["test_change"])
+        self.check()
+
+    def test_skip_requires_exception(self):
+        self.commands.write_text(json.dumps([["{python}", "-c",
+            """print("test_a ... ok"); print("test_b ... skipped 'no camera'")"""]]))
+        self.compare()
+        data = json.loads(self.records.read_bytes())
+        skips = [r for r in data["reviews"] if r["finding"][0] == "skipped test"]
+        self.assertEqual(len(skips), 2)
+        for row in data["reviews"]:
+            row.update(decision="keep", reason="Camera is optional for this build")
+        self.records.write_text(json.dumps(data))
+        self.check()
+        for row in skips:
+            row["decision"] = "exception"
+        self.records.write_text(json.dumps(data))
+        self.check(0)
+
+    def test_unexplained_skip(self):
+        self.commands.write_text(json.dumps([["{python}", "-c",
+            """print("test_a ... ok"); print("test_b ... skipped ''")"""]]))
+        self.compare(1)
+        self.check()

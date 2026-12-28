@@ -14,6 +14,17 @@ def totals(data, group):
     return [sum(r["size"] for r in rows), sum(r["lines"] for r in rows), len(rows)]
 
 
+def summary(test):
+    info = test.get("summary")
+    if info:
+        yield f"<h3>{escape(test['log'])} · " + ("Exact output" if test["exact"] else "Tests") + "</h3>"
+        yield f"<p>{info['total']} named results · {escape(str(info['counts']))} · {info['unexplained']} unexplained skips"
+        for name, reason in info["skips"]:
+            yield f"<p>Skipped {escape(name)} · {escape(reason or 'MISSING REASON')} · blocks until reviewed"
+        for issue in info["issues"]:
+            yield "<p class=over>" + escape(issue)
+
+
 def detail(phase, snapshot, directory):
     yield f"<h2>{phase.title()}</h2>"
     yield "<table><tr><th>Callable<th>Lines / 40<th>Depth / 3<th>Complexity / 8"
@@ -32,6 +43,7 @@ def detail(phase, snapshot, directory):
         yield f"<p>{escape(a)} · {escape(b)} · {ratio:.2%}" + (" identical bytes" if exact else "")
     yield "<p>Excluded · " + escape(", ".join(snapshot["excluded"]) or "None")
     for test in snapshot["checks"]:
+        yield from summary(test)
         raw = (directory / test["log"]).read_bytes()
         yield f"<details><summary>{escape(str(test['command']))} · exit {test['status']}</summary>"
         yield "<pre>" + escape(raw.decode(errors="replace")) + "</pre></details>"
@@ -51,7 +63,7 @@ pre{white-space:pre-wrap}body{overflow-wrap:anywhere}summary{cursor:pointer}
     yield "<strong>" + escape(data.get("status", "Blocked")) + "</strong>"
     yield "<pre>" + escape(data["note"]) + "</pre>"
     if data["test_change"]:
-        yield "<p>Test names or results changed. Compare the captured logs."
+        yield "<p>Test outcomes or exact outputs changed. Compare the captured logs."
     if data["protected"]:
         yield "<p>Protected changes · " + escape(", ".join(data["protected"]))
     left, right = data["before"]["files"], data["after"]["files"]

@@ -24,6 +24,9 @@ def findings(snapshot):
         for unit, count in enumerate(row.get("words", []), 1):
             if count > 20:
                 yield [path, "passage", unit, count]
+    for check in snapshot.get("checks", []):
+        for name, reason in check["summary"]["skips"]:
+            yield ["skipped test", check["log"], name, reason, "Blocks unless approved. Record impact and approval."]
     for pair in snapshot["duplicates"]:
         yield ["similar", *pair]
 
@@ -43,6 +46,8 @@ def _decision(ref, row, index):
     if row["phase"] != ref["phase"] or row["finding"] != ref["finding"]:
         raise ValueError(f"Finding {index} changed")
     allowed = ("keep", "exception", "fixed") if ref["phase"] == "before" else ("keep", "exception")
+    if ref["finding"][0] == "skipped test":
+        allowed = ("exception",)
     if row["decision"] not in allowed or not row["reason"].strip():
         raise ValueError(f"Unresolved finding {index}")
 

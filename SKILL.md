@@ -40,6 +40,9 @@ Do not recommend release with unresolved findings, missing reasons, stale review
 
 Run the same suites on both copies. Include malformed data, boundaries, error recovery and actual cross-language integration.
 Compare identities, skip reasons and assertions. A successful exit alone cannot prove equivalence.
+Run deterministic output probes on both copies, including literal backslashes, empty strings, Unicode and malformed inputs.
+Confirm a known regression fails and a correct control passes. Check output files and failure handling independently.
+Record every skipped test, its reason, lost coverage and blocking decision. Require explicit approval for optional exceptions.
 Check all changed files against the approved scope. Compare interfaces and test discovery independently.
 For Rust, use identical locked workspaces, targets, features and profiles. Review generated code and macro expansions for each configuration.
 Reject unapproved changes. Restore the affected edits, rerun checks and disclose missing tools or unresolved differences.

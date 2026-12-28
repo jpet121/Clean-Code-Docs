@@ -22,6 +22,10 @@ class Results:
         if report.skipped:
             status = "xfail" if expected else report.outcome
             reason = getattr(report, "wasxfail", getattr(report, "longrepr", ""))
+            if status == "skipped" and isinstance(reason, tuple):
+                reason = str(reason[-1]).removeprefix("Skipped: ").strip()
+                if reason in ("Skipped", "unconditional skip"):
+                    reason = ""
             self.rows.append([report.nodeid, status, str(reason)])
         elif report.when == "call":
             self.rows.append([report.nodeid, report.outcome, ""])
@@ -38,6 +42,8 @@ def _pytest(config):
         flags += ["-m", config["markers"]]
     code = pytest.main(flags + [config["tests"]], plugins=[collector])
     counts = Counter(r[1] for r in collector.rows)
+    if any(state == "skipped" and not reason for _, state, reason in collector.rows):
+        raise ValueError("Missing skip reason")
     if code or not counts["passed"]:
         raise ValueError("Require passing tests")
     return {
