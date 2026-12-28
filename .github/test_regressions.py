@@ -37,7 +37,7 @@ class Outcomes(unittest.TestCase):
         import pytest
 
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "test_outcomes.py"
+            path = Path(folder) / "test_isolated_pytest_marks.py"
             path.write_text(
                 "import pytest\n"
                 "@pytest.mark.xfail\n"
