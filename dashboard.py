@@ -25,19 +25,23 @@ def summary(test):
             yield "<p class=over>" + escape(issue)
 
 
-def detail(phase, snapshot, directory):
-    yield f"<h2>{phase.title()}</h2>"
+def measurements(files):
     yield "<table><tr><th>Callable<th>Lines / 40<th>Depth / 3<th>Complexity / 8"
-    for name, row in snapshot["files"].items():
+    for name, row in files.items():
         for fn, start, size, depth, paths in row.get("calls", []):
             yield f"<tr><td>{escape(name)}:{start} {escape(fn)}<td>{bar(size, 40)}<td>{bar(depth, 3)}<td>{bar(paths, 8)}"
     yield "</table><h3>Documents · lines / 120 and words / 20</h3>"
-    for name, row in snapshot["files"].items():
+    for name, row in files.items():
         if "words" in row:
             yield f"<p>{escape(name)} {bar(row['lines'], 120)}<br>"
             yield " ".join(bar(n, 20) for n in row["words"])
         if row.get("rust_review") or row.get("review"):
             yield f"<p>Review {escape(name)} · {escape(', '.join(row.get('review', row.get('rust_review'))))}"
+
+
+def detail(phase, snapshot, directory):
+    yield f"<h2>{phase.title()}</h2>"
+    yield from measurements(snapshot["files"])
     yield "<h3>Similar files</h3>"
     for a, b, ratio, exact in snapshot["duplicates"]:
         yield f"<p>{escape(a)} · {escape(b)} · {ratio:.2%}" + (" identical bytes" if exact else "")

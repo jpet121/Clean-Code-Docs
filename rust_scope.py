@@ -26,9 +26,21 @@ def _items(root):
 def _exports(functions):
     for item, tags in functions:
         for tag in tags:
-            if tag.startswith("#[proc_macro"):
-                match = re.search(r"proc_macro_derive\(\s*(\w+)", tag)
-                yield {"name": match[1] if match else name(item), "attribute": tag}
+            if not tag.startswith("#[proc_macro"):
+                continue
+            match = re.search(r"proc_macro_derive\(\s*(\w+)", tag)
+            yield {"name": match[1] if match else name(item), "attribute": tag}
+
+
+def _implementations(items):
+    traits, derived = [], []
+    for item, tags in items:
+        if item.child_by_field_name("trait"):
+            label = " for ".join(item.child_by_field_name(k).text.decode() for k in ("trait", "type"))
+            traits.append(label)
+            if "#[automatically_derived]" in tags:
+                derived.append([label, digest(item.text)])
+    return traits, derived
 
 
 def artifact(data, filename):
@@ -41,13 +53,7 @@ def artifact(data, filename):
         groups[item.type].append((item, [a.text.decode() for a in attributes(item)]))
     counts = {kind: len(nodes) for kind, nodes in groups.items()}
     functions = groups["function_item"]
-    traits, derived = [], []
-    for item, tags in groups["impl_item"]:
-        if item.child_by_field_name("trait"):
-            label = " for ".join(item.child_by_field_name(k).text.decode() for k in ("trait", "type"))
-            traits.append(label)
-            if "#[automatically_derived]" in tags:
-                derived.append([label, digest(item.text)])
+    traits, derived = _implementations(groups["impl_item"])
     return dict(
         row,
         items=counts,
@@ -71,11 +77,12 @@ def _public(node):
 
 def _markers(constants):
     for item, tags in constants:
-        if b"TestDescAndFn" in item.child_by_field_name("type").text:
-            for tag in tags:
-                match = re.search(r'rustc_test_marker\s*=\s*"([^"]+)"', tag)
-                if match:
-                    yield match[1]
+        if b"TestDescAndFn" not in item.child_by_field_name("type").text:
+            continue
+        for tag in tags:
+            match = re.search(r'rustc_test_marker\s*=\s*"([^"]+)"', tag)
+            if match:
+                yield match[1]
 
 
 def unique(parent, kind, ident):

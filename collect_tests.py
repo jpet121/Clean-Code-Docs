@@ -7,6 +7,15 @@ from collections import Counter
 from pathlib import Path
 
 
+def _reason(report, status):
+    reason = getattr(report, "wasxfail", getattr(report, "longrepr", ""))
+    if status == "skipped" and isinstance(reason, tuple):
+        reason = str(reason[-1]).removeprefix("Skipped: ").strip()
+        if reason in ("Skipped", "unconditional skip"):
+            reason = ""
+    return str(reason)
+
+
 class Results:
     def __init__(self):
         self.rows = []
@@ -21,14 +30,16 @@ class Results:
             raise ValueError("Failure or unexpected pass")
         if report.skipped:
             status = "xfail" if expected else report.outcome
-            reason = getattr(report, "wasxfail", getattr(report, "longrepr", ""))
-            if status == "skipped" and isinstance(reason, tuple):
-                reason = str(reason[-1]).removeprefix("Skipped: ").strip()
-                if reason in ("Skipped", "unconditional skip"):
-                    reason = ""
-            self.rows.append([report.nodeid, status, str(reason)])
+            reason = _reason(report, status)
+            self.rows.append([report.nodeid, status, reason])
         elif report.when == "call":
             self.rows.append([report.nodeid, report.outcome, ""])
+
+
+def _counts(rows):
+    if any(state == "skipped" and not reason for _, state, reason in rows):
+        raise ValueError("Missing skip reason")
+    return Counter(row[1] for row in rows)
 
 
 def _pytest(config):
@@ -41,9 +52,7 @@ def _pytest(config):
     if config["markers"]:
         flags += ["-m", config["markers"]]
     code = pytest.main(flags + [config["tests"]], plugins=[collector])
-    counts = Counter(r[1] for r in collector.rows)
-    if any(state == "skipped" and not reason for _, state, reason in collector.rows):
-        raise ValueError("Missing skip reason")
+    counts = _counts(collector.rows)
     if code or not counts["passed"]:
         raise ValueError("Require passing tests")
     return {

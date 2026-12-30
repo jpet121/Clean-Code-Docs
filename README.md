@@ -34,7 +34,8 @@ python compare.py original edited evidence-with-tests --trusted checks.json
 
 Use `{python}` for this interpreter and `{root}` for each copy.
 For Rust use `["cargo","test","--locked","--offline"]`. Add integration commands for mixed projects.
-Use verbose unittest, pytest `-vv` or Cargo. Check unmatched lines against discovery.
+Each suite must report a passing case, named results, a matching count and a successful summary.
+Use verbose unittest, pytest `-vv --color=no -p no:cacheprovider` or Cargo. Check unmatched lines against discovery.
 Report full skip reasons. Resolve test count mismatches before review.
 Missing reasons and changed results block acceptance.
 Each named skip requires an individual exception explaining lost coverage and approval. Never waive a required check.
@@ -45,7 +46,9 @@ Append a command like `["{output}","{python}","-B","probe.py"]` to the trusted l
 Use a trusted probe to print deterministic outputs or file hashes for identical inputs.
 Include literal backslashes, empty strings, Unicode, malformed input and error handling. Assert expected failures inside the probe.
 Compare combined stdout and stderr byte for byte. Exclude clocks and machine paths.
-Commands without recognized test cases also compare exact logs. Verbose suites compare cases, ignoring elapsed time.
+Only `{output}` commands compare exact logs. Each probe must produce nonblank output and accompany a passing suite.
+Unrecognized suite output blocks acceptance. Verbose suites compare cases, ignoring elapsed time.
+A command can print convincing test results. Inspect trusted commands and assertions before relying on them.
 Check a known good control and a deliberately broken copy. A changed output must block acceptance.
 Review differences and repeat in fresh folders. Matching logs cannot establish untested behavior.
 
@@ -53,14 +56,14 @@ Review differences and repeat in fresh folders. Matching logs cannot establish u
 
 Comparison writes `review.json` automatically and always stops before acceptance.
 
-- Exit 1 blocks delivery after a failed command, changed tests or protected changes.
+- Exit 1 blocks delivery for failed checks, incomplete evidence, changed results or protected changes.
 - Exit 2 indicates invalid inputs or evidence.
 - Exit 3 means measurements only or review pending. Only comparisons with trusted checks can advance.
 
 Open the checklist in the tested evidence folder. Inspect every flagged location in both copies, including tests.
 Set each decision to `keep` for justified code or `exception` for an approved deviation.
 Use `fixed` only for original findings resolved in the edited copy.
-Explain each decision in `reason` with specific evidence. Preserve the order and all other fields.
+Explain each decision in `reason` with specific evidence. Common placeholders such as `TBD` are rejected. Preserve the order and all other fields.
 
 Use only trusted evidence. Keep both copies, reports and logs in place.
 

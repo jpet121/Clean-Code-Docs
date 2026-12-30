@@ -52,9 +52,7 @@ def python_calls(data):
             continue
         if score is not None:
             depth = _control(item, depth, score)
-        for child in ast.iter_child_nodes(item):
-            if type(child) not in (ast.Name, ast.Constant) and child._fields:
-                todo.append((child, score, depth))
+        todo.extend((child, score, depth) for child in ast.iter_child_nodes(item))
     yield from rows
 
 
@@ -201,14 +199,18 @@ def _overlap(seq, index, path):
     return hits
 
 
+def _sequence(data):
+    try:
+        return data.decode().splitlines()
+    except UnicodeDecodeError:
+        return data
+
+
 def pairs(contents):
     # Accumulate a multiset upper bound for only the current document.
     index, seen, empty = {}, {}, []
     for path, data in contents.items():
-        try:
-            seq = data.decode().splitlines()
-        except UnicodeDecodeError:
-            seq = data
+        seq = _sequence(data)
         if not seq:
             for previous in empty:
                 yield [*sorted((previous, path)), 1.0, contents[previous] == data]

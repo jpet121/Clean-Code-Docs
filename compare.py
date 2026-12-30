@@ -107,8 +107,8 @@ def scan(root, memo=None, *, rust=None):
 
 def evidence(command, raw):
     probe = command[0] == "{output}"
-    summary = parse(b"" if probe else raw)
-    return {"summary": summary, "exact": not summary["cases"], "sha256": hashlib.sha256(raw).hexdigest()}
+    summary = parse(raw, probe=probe)
+    return {"summary": summary, "exact": probe, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def execute(root, commands, folder, phase, snapshot):
@@ -126,12 +126,19 @@ def execute(root, commands, folder, phase, snapshot):
         if result.returncode:
             break
     if commands:
-        checked(root)
-        bodies, _ = inventory(root)
-        live = {k: hashlib.sha256(v).hexdigest() for k, v in bodies.items()}
-        if live != {k: v["sha256"] for k, v in snapshot["files"].items()}:
-            raise ValueError(f"Tests changed the {phase} inventory. Restore the copy and retry.")
+        verify_inventory(root, snapshot, phase)
     return results
+
+
+def verify_inventory(root, snapshot, phase):
+    checked(root)
+    bodies, excluded = inventory(root)
+    live = {k: hashlib.sha256(v).hexdigest() for k, v in bodies.items()}
+    added = set(excluded) - set(snapshot["excluded"])
+    generated = [name for name in added if Path(name).name in {"target", "__pycache__"}]
+    snapshot["excluded"] = sorted(snapshot["excluded"] + generated)
+    if live != {k: v["sha256"] for k, v in snapshot["files"].items()}:
+        raise ValueError(f"Tests changed the {phase} inventory. Restore the copy and retry.")
 
 
 def protected(before, after):
@@ -155,7 +162,8 @@ def _check_logs(report, output):
             path = output / name
             checked(path)
             raw = path.read_bytes()
-            if any(check[k] != v for k, v in evidence(check["command"], raw).items()):
+            recorded = dict(summary=check["summary"], exact=check["exact"], sha256=check["sha256"])
+            if evidence(check["command"], raw) != recorded:
                 raise ValueError("Test log changed")
 
 
@@ -184,7 +192,9 @@ def _outcome(report):
     report["protected"] = list(protected(before["files"], after["files"]))
     report["test_change"] = _results(before) != _results(after)
     failed = any(row["status"] or row["summary"]["issues"] for row in before["checks"] + after["checks"])
-    if report["protected"] or failed or report["test_change"]:
+    if before["checks"] and all(check["exact"] for check in before["checks"]):
+        return "Blocked"
+    if any((report["protected"], failed, report["test_change"])):
         return "Blocked"
     return "Review pending" if before["checks"] else "Measurements only"
 
@@ -222,8 +232,19 @@ def compare(original, edited, output, commands, note):
     _write_report(report, output)
     print(output / "index.html")
     print(report["status"])
-    print("For acceptance, complete review.json in tested evidence and run review.py EVIDENCE --check.")
+    _instructions(report)
     return 1 if report["status"] == "Blocked" else review.PENDING
+
+
+def _instructions(report):
+    if report["status"] == "Review pending":
+        print("Complete review.json and run review.py EVIDENCE --check.")
+    elif report["status"] == "Blocked" and all(row["exact"] for row in report["before"]["checks"]):
+        print("Output probes require a passing test suite.")
+
+
+def _argument(word):
+    return isinstance(word, str) and "\0" not in word
 
 
 def _commands(path):
@@ -231,7 +252,9 @@ def _commands(path):
     if not isinstance(commands, list) or not commands:
         raise ValueError("Supply a nonempty JSON list of commands.")
     for command in commands:
-        if not isinstance(command, list) or not command or not all(isinstance(w, str) for w in command):
+        if not isinstance(command, list) or not command:
+            raise ValueError("Supply a nonempty argument list for each command")
+        if not all(map(_argument, command)):
             raise ValueError("Use nonempty argument lists of strings.")
         if command == ["{output}"]:
             raise ValueError("Supply an output command")

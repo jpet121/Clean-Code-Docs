@@ -33,6 +33,8 @@ class MeasurementTests(unittest.TestCase):
                      d=b"", e=b"", f=b"\xff", g=b"\xff")
         pairs = {(x, y): (v, exact) for x, y, v, exact in m.duplicates(files)}
         self.assertNotIn(("a", "b"), pairs)
+        reordered = {"x": b"a\nb\nc\nd\ne", "y": b"b\nc\nd\ne\na"}
+        self.assertEqual(list(m.duplicates(reordered)), [])
         self.assertEqual(pairs["d", "e"], (1, True))
         self.assertEqual(pairs["f", "g"], (1, True))
         self.assertGreater(pairs["a", "c"][0], .8)

@@ -97,6 +97,15 @@ def comparison(a, b):
     return "Matching test records"
 
 
+def _target(root, files, spec, previous):
+    path, fn = spec.rsplit(":", 1)
+    if files.get(path, {}).get("kind") != "code":
+        raise ValueError(spec)
+    data = (root / path).read_bytes()
+    frozen, node = scope(data, fn, previous)
+    return {"spec": spec, "frozen": frozen, "line": node.lineno}
+
+
 def selections(root, snap, old, cfg):
     targets, docs = cfg["targets"], cfg["docs"]
     if old:
@@ -106,16 +115,24 @@ def selections(root, snap, old, cfg):
     plan(None, targets, docs)
     snap.update(targets=[], passages=[])
     for i, spec in enumerate(targets):
-        path, fn = spec.rsplit(":", 1)
-        if snap["files"].get(path, {}).get("kind") != "code":
-            raise ValueError(spec)
-        data = (root / path).read_bytes()
-        frozen, node = scope(data, fn, old["targets"][i]["frozen"] if old else None)
-        snap["targets"].append({"spec": spec, "frozen": frozen, "line": node.lineno})
+        previous = old["targets"][i]["frozen"] if old else None
+        snap["targets"].append(_target(root, snap["files"], spec, previous))
     for i, spec in enumerate(docs):
         snap["passages"].append(
             passages.passage(root, snap["files"], spec, old["passages"][i]["frozen"] if old else None)
         )
+
+
+def _baseline(cli, root, runtime):
+    old = json.loads(Path("before.json").read_bytes())
+    cfg = old["selection"]
+    if (
+        cfg["root"] != str(root)
+        or cfg["runtime"] != runtime
+        or digest(Path("before.log").read_bytes()) != old["log_hash"]
+    ):
+        cli.error("Baseline changed")
+    return old, cfg
 
 
 def _selection(cli, args, root):
@@ -124,15 +141,7 @@ def _selection(cli, args, root):
         flags = ("also", "doc", "focus", "config", "tests", "markers", "pytest", "batch")
         if any(getattr(args, k) for k in flags):
             cli.error("Selection inherited from baseline")
-        old = json.loads(Path("before.json").read_bytes())
-        cfg = old["selection"]
-        if (
-            cfg["root"] != str(root)
-            or cfg["runtime"] != runtime
-            or digest(Path("before.log").read_bytes()) != old["log_hash"]
-        ):
-            cli.error("Baseline changed")
-        return old, cfg
+        return _baseline(cli, root, runtime)
     if not args.focus:
         cli.error("Choose --focus")
     cfg = {k: getattr(args, k) for k in ("batch", "pytest", "config", "markers")}
@@ -191,6 +200,16 @@ def _arguments():
     return cli, args
 
 
+def _scan_project(cli, root, cfg):
+    for value in (cfg["tests"], cfg["config"]):
+        if value and not (root / value).resolve().is_relative_to(root):
+            cli.error("Keep selection inside the project")
+    snap = scan(root)
+    if any(name.endswith(".rs") and "calls" not in row for name, row in snap["files"].items()):
+        cli.error("Resolve missing Rust metrics before capture")
+    return snap
+
+
 def main():
     cli, args = _arguments()
     from compare import checked
@@ -204,12 +223,7 @@ def main():
     if dest.exists() or Path("report.html").exists():
         cli.error("Use fresh outputs")
     old, cfg = _selection(cli, args, root)
-    for value in (cfg["tests"], cfg["config"]):
-        if value and not (root / value).resolve().is_relative_to(root):
-            cli.error("Keep selection inside the project")
-    snap = scan(root)
-    if any(name.endswith(".rs") and "calls" not in row for name, row in snap["files"].items()):
-        cli.error("Resolve missing Rust metrics before capture")
+    snap = _scan_project(cli, root, cfg)
     snap.update(selection=cfg, focus=cfg["targets"][0])
     selections(root, snap, old, cfg)
     log = Path(stage + ".log")

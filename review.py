@@ -16,14 +16,18 @@ def _source(path, row):
         yield [path, "Rust", note]
 
 
-def findings(snapshot):
-    for path, row in snapshot["files"].items():
+def _files(files):
+    for path, row in files.items():
         yield from _source(path, row)
         if row["kind"] == "docs" and row["lines"] > 120:
             yield [path, "lines", row["lines"]]
         for unit, count in enumerate(row.get("words", []), 1):
             if count > 20:
                 yield [path, "passage", unit, count]
+
+
+def findings(snapshot):
+    yield from _files(snapshot["files"])
     for check in snapshot.get("checks", []):
         for name, reason in check["summary"]["skips"]:
             yield ["skipped test", check["log"], name, reason, "Blocks unless approved. Record impact and approval."]
@@ -48,7 +52,8 @@ def _decision(ref, row, index):
     allowed = ("keep", "exception", "fixed") if ref["phase"] == "before" else ("keep", "exception")
     if ref["finding"][0] == "skipped test":
         allowed = ("exception",)
-    if row["decision"] not in allowed or not row["reason"].strip():
+    reason = row["reason"].strip().casefold().strip(" .!?")
+    if row["decision"] not in allowed or reason in {"", "ok", "todo", "tbd", "n/a", "none", "approved", "unknown"}:
         raise ValueError(f"Unresolved finding {index}")
 
 

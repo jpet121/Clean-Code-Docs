@@ -29,10 +29,13 @@ def offsets(data, node):
     return at(node.lineno, node.col_offset), at(node.end_lineno, node.end_col_offset)
 
 
+def _imported_names(tree):
+    imports = (n for n in ast.walk(tree) if isinstance(n, ast.ImportFrom))
+    return {a.asname or a.name for n in imports for a in n.names}
+
+
 def _import_calls(tree, fn):
-    names = {
-        a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names
-    }
+    names = _imported_names(tree)
     calls = Counter(
         c.func.id
         for c in ast.walk(fn)
@@ -80,10 +83,15 @@ def _validate(prior, entry):
         raise ValueError("Unchanged selection or changed references: " + entry["spec"])
 
 
+def _gaps(root, regions):
+    return {name: freeze((root / name).read_bytes(), spans) for name, spans in regions.items()}
+
+
 def capture(root, snap, old, targets, docs, locate):
     regions = defaultdict(list)
-    snap.update(targets=[], passages=[], gaps={})
-    previous = {r["spec"]: r for r in old["targets"] + old["passages"]} if old else {}
+    snap.update(targets=[], passages=[])
+    if old:
+        previous = {r["spec"]: r for r in old["targets"] + old["passages"]}
     for key, specs in (("targets", targets), ("passages", docs)):
         for spec in specs:
             name, start, end, entry = _selection(root, snap["files"], spec, key == "targets", locate)
@@ -91,7 +99,6 @@ def capture(root, snap, old, targets, docs, locate):
             regions[name].append((start, end, spec))
             if old:
                 _validate(previous[spec], entry)
-    for name, spans in regions.items():
-        snap["gaps"][name] = freeze((root / name).read_bytes(), spans)
+    snap["gaps"] = _gaps(root, regions)
     if old and old["gaps"] != snap["gaps"]:
         raise ValueError("Unselected content changed")

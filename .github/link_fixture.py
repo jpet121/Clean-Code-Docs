@@ -27,6 +27,12 @@ def linked_entry(target, alias_name):
             alias.unlink()
         return
 
+    with _junction(target, alias):
+        yield alias
+
+
+@contextmanager
+def _junction(target, alias):
     # A junction exercises the native reparse-point guard on restricted Windows accounts.
     with TemporaryDirectory(dir=target.parent, prefix="linked-") as folder:
         payload = Path(folder) / target.name

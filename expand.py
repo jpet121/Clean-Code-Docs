@@ -49,14 +49,14 @@ def generated(tmp, out):
     checked(out)
     require(out.resolve().is_relative_to(tmp.resolve()) and out.is_dir(), "Unexpected build output")
     files = {}
-    stack = [out]
+    stack = list(out.iterdir())
     while stack:
-        for p in stack.pop().iterdir():
-            checked(p)
-            if p.is_dir():
-                stack.append(p)
-            elif p.suffix == ".rs":
-                files["generated/" + p.relative_to(out).as_posix()] = p.read_bytes()
+        p = stack.pop()
+        checked(p)
+        if p.is_dir():
+            stack.extend(p.iterdir())
+        elif p.suffix == ".rs":
+            files["generated/" + p.relative_to(out).as_posix()] = p.read_bytes()
     return files
 
 
@@ -208,6 +208,14 @@ def selected_target(root, cfg, env):
     return choices[0].replace("-", "_")
 
 
+def _workspace_paths(meta):
+    return {
+        p["name"]: Path(p["manifest_path"]).resolve().parent
+        for p in meta["packages"]
+        if p["id"] in meta["workspace_members"]
+    }
+
+
 def members(root, args):
     names = getattr(args, "package", None)
     if not names:
@@ -217,11 +225,7 @@ def members(root, args):
         len(set(names)) == len(names) and not getattr(args, "stable_crate", None), "Invalid packages"
     )
     args.meta = metadata(root, os.environ)
-    paths = {
-        p["name"]: Path(p["manifest_path"]).resolve().parent
-        for p in args.meta["packages"]
-        if p["id"] in args.meta["workspace_members"]
-    }
+    paths = _workspace_paths(args.meta)
     results = []
     for name in names:
         require(name in paths and paths[name].is_relative_to(root.resolve()), "Unknown package")
@@ -479,6 +483,10 @@ def _select_focus(args, root, snap, old):
         require(
             old and snap["files"][name]["sha256"] != old["files"][name]["sha256"], "No focused change"
         )
+    _show_focus(root, row, opts)
+
+
+def _show_focus(root, row, opts):
     numbered = opts.get("number_focus")
     if numbered or opts.get("show_focus"):
         for n, line in enumerate(focus_source(root, row).decode().splitlines(), 1):

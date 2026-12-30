@@ -34,17 +34,21 @@ class ProfileTests(unittest.TestCase):
                 self.plan(bad)
 
 
+def reference_length(a, b):
+    row = [0] * (1 + len(b))
+    for x in a:
+        old = row
+        row = [0]
+        for j, y in enumerate(b):
+            row.append(old[j] + 1 if x == y else max(row[-1], old[j + 1]))
+    return row[-1]
+
+
 class BinaryTests(unittest.TestCase):
     def test_common_bytes(self):
         samples = [bytes(seq) for n in range(6) for seq in itertools.product((0, 255), repeat=n)]
         for a, b in itertools.product(samples, repeat=2):
-            row = [0] * (1 + len(b))
-            for x in a:
-                old = row
-                row = [0]
-                for j, y in enumerate(b):
-                    row.append(old[j] + 1 if x == y else max(row[-1], old[j + 1]))
-            self.assertEqual(measure.common_bytes(a, b), row[-1])
+            self.assertEqual(measure.common_bytes(a, b), reference_length(a, b))
 
     def test_index_replacement(self):
         a = bytes(range(256))
